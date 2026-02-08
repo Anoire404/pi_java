@@ -33,16 +33,6 @@ public class userservice implements icrud<user>{
 
     @Override
     public void modifier(int id) throws SQLException {
-        String sql = "UPDATE users SET prenom=?, nom=?, email=? WHERE id=?";
-        PreparedStatement ps = con.prepareStatement(sql);
-
-        ps.setString(1, "NouveauPrenom");
-        ps.setString(2, "NouveauNom");
-        ps.setString(3, "nouveau@email.com");
-        ps.setInt(4, id);
-
-        ps.executeUpdate();
-        System.out.println("Utilisateur modifié avec succès");
 
     }
 
