@@ -1,102 +1,123 @@
 package com.pi;
 
-import com.pi.entities.activite;
-import com.pi.entities.Candidatureactivite;
-
-import com.pi.entities.user;
-import com.pi.entity.ActiviteService;
-
-import com.pi.entity.CandidatureService;
-import com.pi.entity.ChatService;
-import com.pi.entity.userservice;
-import com.pi.utils.mydatabase;
-
+import com.pi.entities.CommandeItem;
+import com.pi.entities.Product;
+import com.pi.entity.CommandeItemService;
+import com.pi.entity.ProductService;
+import com.pi.entities.commande;
+import com.pi.entity.CommandeService;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        userservice user = new userservice();
-        int activiteIdToUpdate = 1;
-        ActiviteService activiteService = new ActiviteService();
-        CandidatureService candidatureService = new CandidatureService();
-        ChatService chatService = new ChatService();
-        try {
-           // user.ajouter(new user("Douiri","anouerdouiri7050@gmail.com","Anouer"));
-           // user.supprimer(1);
-            System.out.println(user.afficher());
-        } catch (SQLException ex) {
-            System.out.println(ex.getMessage());
-        }
+        System.out.println("=== TEST SIMPLE : AJOUTER PRODUIT ===");
 
-        try {
-            // 1) AJOUT ACTIVITE (Create)
-            // =========================
-            /*activite act = new activite();
-            act.setTitre("Camping Ain Draham");
-            act.setType("Camping");
-            act.setGenreCible("MIXTE"); // MASCULIN / FEMININ / MIXTE
-            act.setLieu("Ain Draham");
-            act.setDateActivite(LocalDateTime.of(2026, 2, 20, 8, 0));
-            act.setDescription("Weekend camping, apportez votre tente");
-            act.setCreateurId(1); // ⚠️ doit exister dans users
+      /*  try {
+            // 1. Créer le service produit
+            //  ProductService productService = new ProductService();
+            //  System.out.println("✅ Service produit initialisé\n");
 
-            activiteService.ajouter(act);
-            System.out.println("✅ Activité ajoutée !");*/
-            // =========================
-            // 2) AFFICHER ACTIVITES (Read)
-            // =========================
-            System.out.println("\n=== 📌 Liste des activités ===");
-            for (activite a : activiteService.afficher()) {
-                System.out.println(a);
-            }
-            // =========================
-            // 3) MODIFIER ACTIVITE (Update)
-            // =========================
-            // ⚠️ ton icrud impose modifier(int id) => on utilise setToUpdate() avant
-            /*activite newValues = new activite();
-            newValues.setTitre("Camping Ain Draham - Updated");
-            newValues.setType("Camping");
-            newValues.setGenreCible("MIXTE");
-            newValues.setLieu("Ain Draham");
-            newValues.setDateActivite(LocalDateTime.of(2026, 2, 21, 9, 0));
-            newValues.setDescription("Mise à jour: départ 9h");
+            // 2. Créer et ajouter un produit SIMPLE
+            //System.out.println("Création d'un produit...");
 
-            int activiteIdToUpdate = 1; // 🔁 mets un id existant
-            activiteService.setToUpdate(newValues);
-            activiteService.modifier(activiteIdToUpdate);
-            System.out.println("\n✅ Activité modifiée !");*/
-            // =========================
-            // 4) POSTULER (Candidature)
-            // =========================
-            // user_id=2 doit exister
-            /*Candidatureactivite cand = new Candidatureactivite(activiteIdToUpdate, 2,
-                    "Je suis intéressé(e), je peux venir !");
-            candidatureService.ajouter(cand);
-            System.out.println("\n✅ Candidature envoyée !");
+            // Product produit = new Product("Smartphone", 2000.00, 1);
+            // produit.setDescription("Smartphone Android 128GB");
+            //  produit.setQuantite(15);
+            // produit.setCategorie("Électronique");
+            // produit.setStatut("actif");
 
-            System.out.println("\n=== 📌 Liste des candidatures ===");
-            candidatureService.afficher().forEach(System.out::println);
-            // =========================
-            // 5) CHAT PRIVE (Conversation + Messages)
-            // =========================*/
-            /*int user1 = 1;
-            int user2 = 2;
+            // 3. Ajouter le produit
+            // productService.ajouter(produit);
 
-            int convId = chatService.getOrCreateConversation(user1, user2);
-            System.out.println("\n✅ Conversation ID = " + convId);
+            // System.out.println("\n✅ PRODUIT AJOUTÉ AVEC SUCCÈS !");
+            // System.out.println("==============================");
+            // System.out.println("Nom: " + produit.getNom());
+            //  System.out.println("Prix: " + produit.getPrix() + " DH");
+            // System.out.println("Stock: " + produit.getQuantite());
+            //  System.out.println("Catégorie: " + produit.getCategorie());
+            // System.out.println("Partenaire ID: " + produit.getPartenaireId());
 
-            chatService.envoyerMessage(convId, user1, "Salut, tu viens au camping ?");
-            chatService.envoyerMessage(convId, user2, "Oui, je confirme !");
+            // 4. Vérification rapide
+            //  System.out.println("\n⚠️ Pour vérifier :");
+            //  System.out.println("1. Ouvrez phpMyAdmin");
+            // System.out.println("2. Allez dans votre base de données");
+            // System.out.println("3. Cliquez sur la table 'products'");
+            //  System.out.println("4. Votre produit devrait apparaître");
 
-            System.out.println("\n=== 💬 Messages de la conversation ===");
-            chatService.lireMessages(convId).forEach(System.out::println);
-            //6) SUPPRIMER (Delete) - option
-            // =========================
-             activiteService.supprimer(activiteIdToUpdate);
-*/
-        }catch (Exception e) {
-            System.out.println("❌ Erreur dans Main : " + e.getMessage());
+        } catch (Exception e) {
+
             e.printStackTrace();
         }
-}}
+
+        // ====================================================================
+        // NOUVELLE SECTION : TEST D'AJOUT DE COMMANDE
+        // ====================================================================
+
+        System.out.println("\n\n=== TEST SIMPLE : AJOUTER COMMANDE ===");
+
+        try {
+            // 1. Créer le service commande
+            CommandeService commandeService = new CommandeService();
+            System.out.println("✅ Service commande initialisé\n");
+
+            // 2. Créer et ajouter une commande SIMPLE
+            System.out.println("Création d'une commande...");
+
+            commande commande = new commande();
+            commande.setClientNom("Karim Ben Ahmed");
+            commande.setDateCommande(new Date());
+            commande.setTotal(899.99);
+            commande.setStatut("EN_ATTENTE");
+
+            // 3. Ajouter la commande
+            commandeService.add(commande);
+
+            System.out.println("\n✅ COMMANDE AJOUTÉE AVEC SUCCÈS !");
+            System.out.println("================================");
+            System.out.println("Client: " + commande.getClientNom());
+            System.out.println("Date: " + commande.getDateCommande());
+            System.out.println("Total: " + commande.getTotal() + " DH");
+            System.out.println("Statut: " + commande.getStatut());
+
+            // 4. Vérification rapide
+            System.out.println("\n⚠️ Pour vérifier :");
+            System.out.println("1. Ouvrez phpMyAdmin");
+            System.out.println("2. Allez dans votre base de données");
+            System.out.println("3. Cliquez sur la table 'commande'");
+            System.out.println("4. Votre commande devrait apparaître");
+
+        } catch (Exception e) {
+            System.err.println("\n❌ ERREUR lors de l'ajout de la commande:");
+            e.printStackTrace();
+        }
+    }
+}
+
+       */
+        try {
+            CommandeItemService service = new CommandeItemService();
+
+            System.out.println("=== TEST CRUD COMPLET COMMANDE ITEM ===\n");
+
+            // 1. AJOUTER
+            System.out.println("1. AJOUTER un item...");
+            CommandeItem item1 = new CommandeItem();
+            item1.setCommandeId(1);
+            item1.setProduitNom("iPhone 15");
+            item1.setQuantite(1);
+            item1.setPrixUnitaire(1299.99);
+            service.add(item1);
+            System.out.println("✅ Item ajouté: iPhone 15");
+
+            // 2. LIRE (après ajout, on suppose l'item a l'ID 1)
+            System.out.println("\n2. LIRE les items de la commande #1...");
+            List<CommandeItem> items = service.getByCommandeId(1);
+            System.out.println("✅ " + items.size() + " item(s) trouvé(s)");
+        } catch (Exception e) {
+            System.err.println("\n❌ ERREUR:");
+            e.printStackTrace();
+        }
+    }
+}
