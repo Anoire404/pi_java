@@ -16,7 +16,9 @@ public class userservice implements icrud<user>{
     }
     @Override
     public void ajouter(user user) throws SQLException {
-        String sql = "INSERT INTO `users`(`prenom`, `nom`, `email`) VALUES ('"+user.getPrenom()+"','"+user.getName() +"','"+user.getEmail()+"')";
+
+
+        String sql = "INSERT INTO `users`(`prenom`, `nom`, `email`, `num`, `role`) VALUES ('"+user.getPrenom()+"','"+user.getName()+"','"+user.getEmail()+"','"+user.getNum()+"','"+user.getRole()+"')";
         Statement st = con.createStatement();
         st.executeUpdate(sql);
         System.out.println("Ajouter avec succes");
@@ -48,6 +50,9 @@ public class userservice implements icrud<user>{
             user.setPrenom(rs.getString("prenom"));
             user.setName(rs.getString("nom"));
             user.setEmail(rs.getString("email"));
+            user.setNum(rs.getInt("num"));
+            user.setRole(rs.getString("role"));
+
             users.add(user);
 
         }

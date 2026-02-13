@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+
+
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.detailleController">
+   <children>
+      <Label fx:id="textnom" layoutX="203.0" layoutY="50.0" prefHeight="34.0" prefWidth="124.0" />
+      <Label fx:id="textprenom" layoutX="204.0" layoutY="122.0" prefHeight="34.0" prefWidth="124.0" />
+      <Label fx:id="textemail" layoutX="203.0" layoutY="200.0" prefHeight="34.0" prefWidth="124.0" textFill="#693232" />
+   </children>
+</AnchorPane>

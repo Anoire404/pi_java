@@ -5,14 +5,18 @@ public class user {
     String name;
     String email;
     String prenom;
+    int num;
+    String role;
 
     public user(){}
 
 
-    public user( String name, String email, String prenom) {
+    public user( String name, String email, String prenom,int num,String role) {
         this.name = name;
         this.email = email;
         this.prenom = prenom;
+        this.num = num;
+        this.role = role;
     }
 
 
@@ -48,13 +52,31 @@ public class user {
         this.id = id;
     }
 
+    public int getNum() {
+        return num;
+    }
+
+    public void setNum(int num) {
+        this.num = num;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     @Override
     public String toString() {
         return "user{" +
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", email='" + email + '\'' +
-                ", prenom=" + prenom +
+                ", prenom='" + prenom + '\'' +
+                ", num=" + num +
+                ", role='" + role + '\'' +
                 '}';
     }
 }
