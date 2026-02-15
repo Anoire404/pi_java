@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="500.0" prefWidth="900.0"
+            xmlns="http://javafx.com/javafx/20"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.activiteController">
+
+   <children>
+
+      <Text layoutX="280" layoutY="60" text="Postuler une activité">
+         <font><Font size="28"/></font>
+      </Text>
+
+      <VBox layoutX="260" layoutY="90" prefWidth="380" spacing="8">
+         <children>
+
+            <Label text="Titre"/>
+            <TextField fx:id="titretext"/>
+
+            <Label text="Type"/>
+            <TextField fx:id="typetext"/>
+
+            <Label text="Genre (MASCULIN/FEMININ/MIXTE)"/>
+            <TextField fx:id="genretext"/>
+
+            <Label text="Lieu"/>
+            <TextField fx:id="lieu"/>
+
+            <Label text="Date activité"/>
+            <DatePicker fx:id="datePicker"/>
+
+            <Label text="Heure (HH:mm)"/>
+            <TextField fx:id="heureField" promptText="18:30"/>
+
+            <Label text="Description"/>
+            <TextField fx:id="destext"/>
+
+            <Label text="Createur ID"/>
+            <TextField fx:id="createurIdText" promptText="1"/>
+
+            <HBox spacing="10">
+               <children>
+                  <Button text="Ajouter" onAction="#ajouteractivite"/>
+                  <Button text="Historique" onAction="#goHistorique"/>
+               </children>
+            </HBox>
+
+         </children>
+      </VBox>
+
+   </children>
+</AnchorPane>

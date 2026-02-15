@@ -1,18 +1,14 @@
 package com.pi;
 
-import com.pi.entities.activite;
-import com.pi.entities.Candidatureactivite;
+import com.pi.entities.*;
 
-import com.pi.entities.user;
-import com.pi.entity.ActiviteService;
+import com.pi.entity.*;
 
-import com.pi.entity.CandidatureService;
-import com.pi.entity.ChatService;
-import com.pi.entity.userservice;
 import com.pi.utils.mydatabase;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -46,10 +42,10 @@ public class Main {
             // =========================
             // 2) AFFICHER ACTIVITES (Read)
             // =========================
-            System.out.println("\n=== 📌 Liste des activités ===");
-            for (activite a : activiteService.afficher()) {
-                System.out.println(a);
-            }
+           // System.out.println("\n=== 📌 Liste des activités ===");
+         //   for (activite a : activiteService.afficher()) {
+               // System.out.println(a);
+          //  }
             // =========================
             // 3) MODIFIER ACTIVITE (Update)
             // =========================
@@ -95,6 +91,149 @@ public class Main {
             // =========================
              activiteService.supprimer(activiteIdToUpdate);
 */
+            // Simulation: un partenaire avec ID = 1 est connecté
+           // int partenaireConnecteId = 1;
+           // ProductService productService = new ProductService();
+
+          //  System.out.println("Partenaire #" + partenaireConnecteId + " connecté\n");
+
+            // 1. AJOUTER un produit
+          //  System.out.println("1️⃣ AJOUTER un produit:");
+           // Product nouveauProduit = new Product("iPhone 15 Pro", 12999.00, partenaireConnecteId);
+           // nouveauProduit.setDescription("Smartphone Apple 256Go");
+          //  nouveauProduit.setQuantite(10);
+         //   nouveauProduit.setCategorie("Électronique");
+          //  nouveauProduit.setStatut("actif");
+
+          //  productService.ajouter(nouveauProduit);
+          //  System.out.println("   ✅ Produit ajouté\n");
+
+            // 2. AFFICHER mes produits
+           // System.out.println("2️⃣ MES PRODUITS:");
+           // List<Product> mesProduits = productService.getByPartenaire(partenaireConnecteId);
+            //for (Product p : mesProduits) {
+               // System.out.println("   📦 " + p);
+          //  }
+           // System.out.println();
+
+            // 3. MODIFIER un produit (le premier de la liste)
+          //  if (!mesProduits.isEmpty()) {
+              //  System.out.println("3️⃣ MODIFIER un produit:");
+              //  Product premier = mesProduits.get(0);
+              //  premier.setPrix(12499.00);
+              //  premier.setQuantite(15);
+
+              //  productService.modifierProduitPartenaire(premier, partenaireConnecteId);
+              //  System.out.println("   ✅ Produit modifié\n");
+          //  }
+
+            // 4. METTRE À JOUR LE STOCK
+         //   if (!mesProduits.isEmpty()) {
+              //  System.out.println("4️⃣ METTRE À JOUR LE STOCK:");
+             //   int idProduit = mesProduits.get(0).getId();
+             //   productService.updateQuantitePartenaire(idProduit, partenaireConnecteId, 20);
+               // System.out.println("   ✅ Stock mis à jour\n");
+         //   }
+
+            // 5. CHANGER LE STATUT
+           // if (mesProduits.size() > 1) {
+              //  System.out.println("5️⃣ CHANGER LE STATUT:");
+               // int idProduit = mesProduits.get(1).getId();
+              //  productService.changerStatutPartenaire(idProduit, partenaireConnecteId, "inactif");
+             //   System.out.println("   ✅ Statut changé\n");
+          //  }
+
+            // 6. RECHERCHER dans mes produits
+          //  System.out.println("6️⃣ RECHERCHER dans mes produits:");
+          //  List<Product> recherche = productService.rechercherParPartenaire("iPhone", partenaireConnecteId);
+           // System.out.println("   🔍 Résultats: " + recherche.size() + " produit(s) trouvé(s)\n");
+
+            // 7. SUPPRIMER un produit (si assez de produits)
+           // if (mesProduits.size() > 2) {
+             //   System.out.println("7️⃣ SUPPRIMER un produit:");
+             //   int idProduit = mesProduits.get(2).getId();
+             //   productService.supprimerProduitPartenaire(idProduit, partenaireConnecteId);
+              //  System.out.println("   ✅ Produit supprimé\n");
+          //  }
+
+            // 8. LISTE FINALE
+           // System.out.println("8️⃣ LISTE FINALE DE MES PRODUITS:");
+         //   List<Product> finale = productService.getByPartenaire(partenaireConnecteId);
+          //  for (Product p : finale) {
+             //   System.out.println("   📦 " + p);
+          //  }
+            System.out.println("=== TEST COMPLET E-COMMERCE ===\n");
+
+            // ============================================
+            // 1. PARTIE PARTENAIRE
+            // ============================================
+            System.out.println("--- 1. PARTIE PARTENAIRE ---");
+            int partenaireId = 1;
+            ProductService productService = new ProductService();
+
+            // Ajouter un produit
+            Product nouveauProduit = new Product("iPhone 15", 12999.00, partenaireId);
+            nouveauProduit.setDescription("Smartphone Apple");
+            nouveauProduit.setQuantite(20);
+            nouveauProduit.setCategorie("Électronique");
+            nouveauProduit.setStatut("actif");
+            productService.ajouter(nouveauProduit);
+
+            // Afficher ses produits
+            List<Product> mesProduits = productService.getByPartenaire(partenaireId);
+            System.out.println("Mes produits: " + mesProduits.size());
+            System.out.println();
+
+            // ============================================
+            // 2. PARTIE CLIENT - PANIER
+            // ============================================
+            System.out.println("--- 2. PARTIE CLIENT - PANIER ---");
+            int clientId = 2;
+            String clientNom = "Karim Ben Ahmed";
+            PanierService panierService = new PanierService();
+
+            // Voir catalogue
+            System.out.println("Catalogue disponible:");
+            List<Product> catalogue = productService.afficher();
+            for (Product p : catalogue) {
+                if (p.getQuantite() > 0 && "actif".equals(p.getStatut())) {
+                    System.out.println("   " + p);
+                }
+            }
+
+            // Ajouter au panier
+            if (!catalogue.isEmpty()) {
+                int produitId = catalogue.get(0).getId();
+                panierService.ajouterAuPanier(clientId, produitId, 2);
+            }
+
+            // Voir panier
+            List<PanierItem> panier = panierService.getPanier(clientId);
+            System.out.println("\nMon panier:");
+            double totalPanier = 0;
+            for (PanierItem item : panier) {
+                System.out.println("   🛒 " + item);
+                totalPanier += item.getTotal();
+            }
+            System.out.println("   Total: " + totalPanier + " DH\n");
+
+            // ============================================
+            // 3. VALIDER COMMANDE
+            // ============================================
+            System.out.println("--- 3. VALIDATION COMMANDE ---");
+            commande commande = panierService.passerCommande(clientId, clientNom);
+
+            // ============================================
+            // 4. HISTORIQUE CLIENT
+            // ============================================
+            System.out.println("\n--- 4. HISTORIQUE CLIENT ---");
+            CommandeService commandeService = new CommandeService();
+            List<commande> historique = commandeService.getByClientId(clientId);
+
+            System.out.println("Mes commandes (" + historique.size() + "):");
+            for (commande cmd : historique) {
+                System.out.println("   📦 " + cmd);
+            }
         }catch (Exception e) {
             System.out.println("❌ Erreur dans Main : " + e.getMessage());
             e.printStackTrace();

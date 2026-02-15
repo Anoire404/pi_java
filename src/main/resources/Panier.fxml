@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox alignment="TOP_CENTER" spacing="20.0" style="-fx-padding: 20;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PanierController">
+    <children>
+        <HBox alignment="CENTER_LEFT" prefWidth="860.0">
+            <children>
+                <Text text="MON PANIER">
+                    <font>
+                        <Font name="System Bold" size="20.0" />
+                    </font>
+                </Text>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button onAction="#handleRefresh" style="-fx-background-color: #3498db;" text="🔄 Actualiser" textFill="WHITE" />
+            </children>
+        </HBox>
+
+        <TableView fx:id="panierTable" prefHeight="350.0" prefWidth="860.0">
+            <columns>
+                <TableColumn fx:id="produitColumn" prefWidth="300.0" text="Produit" />
+                <TableColumn fx:id="prixUnitaireColumn" prefWidth="120.0" text="Prix unitaire" />
+                <TableColumn fx:id="quantiteColumn" prefWidth="120.0" text="Quantité" />
+                <TableColumn fx:id="totalColumn" prefWidth="120.0" text="Total" />
+                <TableColumn fx:id="actionsColumn" prefWidth="200.0" text="Actions" />
+            </columns>
+        </TableView>
+
+        <HBox alignment="CENTER_RIGHT" prefWidth="860.0" spacing="20.0">
+            <children>
+                <Label fx:id="totalLabel" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Total: 0.00 DH" />
+                <Button onAction="#handleViderPanier" style="-fx-background-color: #e74c3c;" text="Vider le panier" textFill="WHITE" />
+                <Button onAction="#handleValiderCommande" style="-fx-background-color: #27ae60;" text="Valider la commande" textFill="WHITE" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

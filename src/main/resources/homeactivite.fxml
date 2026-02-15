@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/20"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.HomeController"
+            prefWidth="900" prefHeight="650">
+
+    <children>
+        <Label layoutX="20" layoutY="15" text="Historique / Feed des activités"
+               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+        <Button layoutX="20" layoutY="45" text="Retour" onAction="#retour"/>
+        <Button layoutX="90" layoutY="45" text="Refresh" onAction="#refreshButton"/>
+        <Button layoutX="170" layoutY="45" text="Supprimer" onAction="#supprimerSelection"/>
+        <Button layoutX="260" layoutY="45" text="Modifier" onAction="#modifierSelection"/>
+
+        <ListView fx:id="feedList"
+                  layoutX="20" layoutY="85"
+                  prefWidth="860" prefHeight="540"/>
+    </children>
+</AnchorPane>
