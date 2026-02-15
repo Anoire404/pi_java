@@ -7,40 +7,62 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-
-public class userservice implements icrud<user>{
-    Connection con;
+public class userservice implements icrud<user> {
+    private Connection con;
 
     public userservice() {
         con = mydatabase.getInstance().getConnection();
     }
+
     @Override
     public void ajouter(user user) throws SQLException {
-
-
-        String sql = "INSERT INTO `users`(`prenom`, `nom`, `email`, `num`, `role`) VALUES ('"+user.getPrenom()+"','"+user.getName()+"','"+user.getEmail()+"','"+user.getNum()+"','"+user.getRole()+"')";
-        Statement st = con.createStatement();
-        st.executeUpdate(sql);
-        System.out.println("Ajouter avec succes");
+        String sql = "INSERT INTO `users`(`prenom`, `nom`, `email`, `num`, `role`) VALUES (?, ?, ?, ?, ?)";
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setString(1, user.getPrenom());
+        ps.setString(2, user.getName());
+        ps.setString(3, user.getEmail());
+        ps.setInt(4, user.getNum());
+        ps.setString(5, user.getRole());
+        ps.executeUpdate();
+        System.out.println("Utilisateur ajouté avec succès");
     }
 
     @Override
     public void supprimer(int id) throws SQLException {
-        String sql = "DELETE FROM `users` WHERE `id`=?";
-        PreparedStatement preparedStatement = con.prepareStatement(sql);
-        preparedStatement.setInt(1,id);
-        preparedStatement.executeUpdate();
-        System.out.println("Supprimer avec succes");
+        String sql = "DELETE FROM `users` WHERE `id` = ?";
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setInt(1, id);
+        ps.executeUpdate();
+        System.out.println("Utilisateur supprimé avec succès");
+    }
+
+    // surcharge pratique pour supprimer directement un objet user
+    public void supprimer(user u) throws SQLException {
+        supprimer(u.getId());
     }
 
     @Override
-    public void modifier(int id) throws SQLException {
+    public void modifier(user u) throws SQLException {
 
+        String sql = "UPDATE users SET prenom=?, nom=?, email=?, num=?, role=? WHERE id=?";
+
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setString(1, u.getPrenom());
+        ps.setString(2, u.getName());
+        ps.setString(3, u.getEmail());
+        ps.setInt(4, u.getNum());
+        ps.setString(5, u.getRole());
+        ps.setInt(6, u.getId());
+
+        ps.executeUpdate();
+
+        System.out.println("Utilisateur modifié avec succès");
     }
 
+
     @Override
-    public List<user> afficher () throws SQLException {
-        List<user> users = new ArrayList<user>();
+    public List<user> afficher() throws SQLException {
+        List<user> users = new ArrayList<>();
         String sql = "SELECT * FROM `users`";
         Statement st = con.createStatement();
         ResultSet rs = st.executeQuery(sql);
@@ -52,11 +74,8 @@ public class userservice implements icrud<user>{
             user.setEmail(rs.getString("email"));
             user.setNum(rs.getInt("num"));
             user.setRole(rs.getString("role"));
-
             users.add(user);
-
         }
         return users;
     }
 }
-

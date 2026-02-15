@@ -1,10 +1,10 @@
-package com.pi;
+/*package com.pi;
 
 import com.pi.entities.activite;
 import com.pi.entities.Candidatureactivite;
 
 import com.pi.entities.user;
-import com.pi.entity.ActiviteService;
+//import com.pi.entity.ActiviteService;
 
 import com.pi.entity.CandidatureService;
 import com.pi.entity.ChatService;
@@ -18,7 +18,7 @@ public class Main {
     public static void main(String[] args) {
         userservice user = new userservice();
         int activiteIdToUpdate = 1;
-        ActiviteService activiteService = new ActiviteService();
+        //ActiviteService activiteService = new ActiviteService();
         CandidatureService candidatureService = new CandidatureService();
         ChatService chatService = new ChatService();
         try {
@@ -46,10 +46,10 @@ public class Main {
             // =========================
             // 2) AFFICHER ACTIVITES (Read)
             // =========================
-            System.out.println("\n=== 📌 Liste des activités ===");
-            for (activite a : activiteService.afficher()) {
+            //System.out.println("\n=== 📌 Liste des activités ===");
+            /*for (activite a : activiteService.afficher()) {
                 System.out.println(a);
-            }
+            }*/
             // =========================
             // 3) MODIFIER ACTIVITE (Update)
             // =========================
@@ -94,9 +94,9 @@ public class Main {
             //6) SUPPRIMER (Delete) - option
             // =========================
              activiteService.supprimer(activiteIdToUpdate);
-*/
+
         }catch (Exception e) {
             System.out.println("❌ Erreur dans Main : " + e.getMessage());
             e.printStackTrace();
         }
-}}
+}}*/

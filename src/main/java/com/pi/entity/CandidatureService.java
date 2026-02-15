@@ -1,4 +1,4 @@
-package com.pi.entity;
+/*package com.pi.entity;
 
 import com.pi.entities.Candidatureactivite;
 import com.pi.utils.mydatabase;
@@ -88,4 +88,4 @@ public class CandidatureService implements icrud<Candidatureactivite> {
             ps.executeUpdate();
         }
     }
-}
+}*/

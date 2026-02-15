@@ -1,12 +1,12 @@
 package com.pi.entities;
 
 public class user {
-    int id;
-    String name;
-    String email;
-    String prenom;
-    int num;
-    String role;
+    private  int id;
+    private  String name;
+    private  String email;
+    private  String prenom;
+    private  int num;
+    private  String role;
 
     public user(){}
 

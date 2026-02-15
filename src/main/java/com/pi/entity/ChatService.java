@@ -1,4 +1,4 @@
-package com.pi.entity;
+/*package com.pi.entity;
 
 import com.pi.utils.mydatabase;
 
@@ -67,4 +67,4 @@ public class ChatService {
         }
         return res;
     }
-}
+}*/

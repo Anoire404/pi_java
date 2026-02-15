@@ -1,4 +1,4 @@
-package com.pi.entity;
+/*package com.pi.entity;
 
 import com.pi.entities.activite;
 import com.pi.utils.mydatabase;
@@ -99,4 +99,4 @@ public class ActiviteService implements icrud<activite> {
         }
         return list;
     }
-}
+}*/

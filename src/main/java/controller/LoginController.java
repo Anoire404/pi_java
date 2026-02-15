@@ -59,7 +59,8 @@ public class LoginController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        nomT.setCellValueFactory(new PropertyValueFactory<>("nom"));
+
+        nomT.setCellValueFactory(new PropertyValueFactory<>("name"));
         prenomT.setCellValueFactory(new PropertyValueFactory<>("prenom"));
         emailT.setCellValueFactory(new PropertyValueFactory<>("email"));
         numT.setCellValueFactory(new PropertyValueFactory<>("num"));
@@ -67,6 +68,8 @@ public class LoginController implements Initializable {
 
         afficherUsers();
     }
+
+    // ================== AJOUT ==================
 
     @FXML
     void ajouterdonner(ActionEvent event) {
@@ -79,36 +82,88 @@ public class LoginController implements Initializable {
 
             user u = new user(
                     nomtext.getText(),
-                    prenomtext.getText(),
                     emailtext.getText(),
+                    prenomtext.getText(),
                     tel,
                     textrole.getText()
             );
 
             userservice.ajouter(u);
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Succès");
-            alert.setHeaderText("Utilisateur ajouté avec succès");
-            alert.show();
+            showInfo("Utilisateur ajouté avec succès");
 
-            afficherUsers(); // rafraîchir tableau
+            afficherUsers();
             clearFields();
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/detaille.fxml"));
-            Parent root = loader.load();
-            detailleController dc = loader.getController();
-            dc.setTextemail(emailtext.getText());
-            dc.setTextnom(nomtext.getText());
-            dc.setTextprenom(prenomtext.getText());
-            emailtext.getScene().setRoot(root);
 
         } catch (NumberFormatException e) {
             showError("Numéro invalide");
-        } catch (SQLException | IOException e) {
+        } catch (SQLException e) {
             showError(e.getMessage());
         }
     }
+
+
+
+
+
+    @FXML
+    void modifierUser(ActionEvent event) {
+
+        user selectedUser = table.getSelectionModel().getSelectedItem();
+
+        if (selectedUser == null) {
+            showError("Veuillez sélectionner un utilisateur à modifier");
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/modifier.fxml"));
+            Parent root = loader.load();
+
+            modifierControler mc = loader.getController();
+
+            // envoyer utilisateur sélectionné
+            mc.setUser(selectedUser);
+
+            nomtext.getScene().setRoot(root);
+
+        } catch (IOException e) {
+            showError(e.getMessage());
+        }
+    }
+
+
+
+
+
+
+
+
+    // ================== SUPPRESSION ==================
+
+    @FXML
+    void supprimerUser(ActionEvent event) {
+
+        user selectedUser = table.getSelectionModel().getSelectedItem();
+
+        if (selectedUser == null) {
+            showError("Veuillez sélectionner un utilisateur à supprimer");
+            return;
+        }
+
+        try {
+            userservice.supprimer(selectedUser);  // IMPORTANT
+            showInfo("Utilisateur supprimé avec succès");
+
+            afficherUsers(); // rafraîchir tableau
+
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    // ================== AFFICHAGE ==================
 
     public void afficherUsers() {
         ObservableList<user> list = FXCollections.observableArrayList();
@@ -131,6 +186,13 @@ public class LoginController implements Initializable {
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Erreur");
+        alert.setHeaderText(msg);
+        alert.show();
+    }
+
+    private void showInfo(String msg) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Succès");
         alert.setHeaderText(msg);
         alert.show();
     }

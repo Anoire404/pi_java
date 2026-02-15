@@ -14,7 +14,7 @@ public class mainfx extends Application {
     }
     @Override
     public void start(Stage stage) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/login.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/page.fxml"));
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
