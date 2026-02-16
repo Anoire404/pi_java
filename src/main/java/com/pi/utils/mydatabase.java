@@ -3,19 +3,80 @@ package com.pi.utils;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class mydatabase {
     final String USERNAME = "root";
     final String PASSWORD = "";
-    final String URL = "jdbc:mysql://localhost:3306/java";
+    final String URL = "jdbc:mysql://localhost:3306/java?createDatabaseIfNotExist=true";
+
 
     Connection connection;
     static mydatabase instance;
+
+
+
+
+//pour creer la table automatiquement
+    public void createTables() {
+
+
+
+
+        String sql_destination = "CREATE TABLE IF NOT EXISTS destination ("
+                + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "nom VARCHAR(100) NOT NULL, "
+                + "description TEXT, "
+                + "localisation VARCHAR(150), "
+                + "statut VARCHAR(50), "
+                + "images TEXT"
+                + ")";
+
+        String sql_partenaire = "CREATE TABLE IF NOT EXISTS partenaire ("
+                + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "siret VARCHAR(100), "
+                + "description TEXT, "
+                + "statutValidation VARCHAR(50), "
+                + "dateInscription DATE, "
+                + "noteMoyenne DOUBLE "
+                + ")";
+
+
+        String sql_activites = "CREATE TABLE IF NOT EXISTS activite ("
+                + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "titre VARCHAR(100), "
+                + "description TEXT, "
+                + "categorie VARCHAR(100), "
+                + "prix DOUBLE, "
+                + "capaciteMax INT,"
+                + "duree INT,"
+                + "disponibilite TEXT, "
+                + "noteMoyenne DOUBLE"
+                + ")";
+
+        try {
+            Statement st = connection.createStatement();
+            st.executeUpdate(sql_destination);
+            st.executeUpdate(sql_partenaire);
+            st.executeUpdate(sql_activites);
+            st.close();
+            System.out.println("Les tables sont crees verified/created successfully");
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+
+
+
+
 
     private mydatabase() {
         try {
             connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
             System.out.println("Connected to database successfully");
+            createTables();
+
         } catch (SQLException e){
             System.out.println(e.getMessage());
         }

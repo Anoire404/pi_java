@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.pi.Controllers.DestinationController">
+
+    <!-- TOP BAR -->
+    <top>
+        <Label text="Travel Management System"
+               styleClass="title"/>
+    </top>
+
+    <!-- LEFT FORM -->
+    <left>
+        <VBox spacing="10" styleClass="form-container">
+
+            <TextField fx:id="nomField" promptText="Nom"/>
+            <TextField fx:id="descriptionField" promptText="Description"/>
+            <TextField fx:id="localisationField" promptText="Localisation"/>
+            <TextField fx:id="statutField" promptText="Statut (Disponible / Complet)"/>
+            <HBox spacing="5">
+                <TextField fx:id="imagesField"
+                           promptText="Image sélectionnée"
+                           editable="false"/>
+                <Button text="Choisir Image"
+                        onAction="#choisirImage"/>
+            </HBox>
+
+
+            <Button fx:id="btnAjouter"
+                    text="Ajouter Destination"
+                    onAction="#ajouterDestination"
+                    styleClass="btn-primary"/>
+
+            <Button fx:id="btnModifierDest"
+                    text="Modifier Destination"
+                    onAction="#modifierDestination"
+                    visible="false"
+                    styleClass="btn-warning"/>
+
+        </VBox>
+    </left>
+
+    <!-- CENTER TABLE -->
+    <center>
+        <TableView fx:id="tableView">
+            <columns>
+                <TableColumn fx:id="colId" text="ID"/>
+                <TableColumn fx:id="colNom" text="Nom"/>
+                <TableColumn fx:id="colDescription" text="Description"/>
+                <TableColumn fx:id="colLocalisation" text="Localisation"/>
+                <TableColumn fx:id="colStatut" text="Statut"/>
+                <TableColumn fx:id="colImages" text="Images"/>
+                <TableColumn fx:id="colActions" text="Actions"/>
+            </columns>
+        </TableView>
+    </center>
+
+
+</BorderPane>
