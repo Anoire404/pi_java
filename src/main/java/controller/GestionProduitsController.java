@@ -84,14 +84,23 @@ public class GestionProduitsController {
 
     private void loadProduits() {
         if (partenaireId == -1) {
-            System.out.println("⚠️ partenaireId non défini");
+            System.out.println("⚠️ partenaireId non défini - impossible de charger les produits");
             return;
         }
         try {
+            System.out.println("🔄 Chargement des produits pour partenaire ID: " + partenaireId);
             produitsList.clear();
             produitsList.addAll(productService.getByPartenaire(partenaireId));
             produitsTable.setItems(produitsList);
+            System.out.println("✅ " + produitsList.size() + " produits chargés et affichés dans la table");
+            
+            // Debug: afficher les produits
+            for (Product p : produitsList) {
+                System.out.println("  - " + p.getNom() + " (Prix: " + p.getPrix() + ", Stock: " + p.getQuantite() + ")");
+            }
         } catch (SQLException e) {
+            System.err.println("❌ Erreur SQL lors du chargement des produits: " + e.getMessage());
+            e.printStackTrace();
             showAlert("Erreur", e.getMessage());
         }
     }
@@ -240,5 +249,22 @@ public class GestionProduitsController {
         a.setTitle(title);
         a.setContentText(message);
         a.show();
+    }
+
+    @FXML
+    public void handleRetour() {
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/PartnerHome.fxml"));
+            javafx.scene.Parent root = loader.load();
+
+            javafx.stage.Stage stage = (javafx.stage.Stage) produitsTable.getScene().getWindow();
+            stage.setTitle("NEX-ORA - Espace Partenaire");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de retourner au menu: " + e.getMessage());
+        }
     }
 }

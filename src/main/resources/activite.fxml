@@ -5,52 +5,114 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="500.0" prefWidth="900.0"
+<AnchorPane prefHeight="650.0" prefWidth="900.0"
             xmlns="http://javafx.com/javafx/20"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="controller.activiteController">
+            fx:controller="controller.activiteController"
+            stylesheets="@style/theme.css"
+            styleClass="root">
 
    <children>
 
-      <Text layoutX="280" layoutY="60" text="Postuler une activité">
-         <font><Font size="28"/></font>
-      </Text>
+      <!-- Header avec bouton retour -->
+      <VBox layoutX="30" layoutY="25" prefWidth="840" styleClass="header">
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="15">
+               <children>
+                  <Button text="← Retour" onAction="#handleRetour" 
+                          style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 16;"/>
+                  <Region HBox.hgrow="ALWAYS"/>
+                  <Label text="🎯 Postuler une Activité" styleClass="title"/>
+                  <Region HBox.hgrow="ALWAYS"/>
+               </children>
+            </HBox>
+            <Label text="Créez une nouvelle activité pour attirer les utilisateurs" styleClass="subtitle"/>
+         </children>
+      </VBox>
 
-      <VBox layoutX="260" layoutY="90" prefWidth="380" spacing="8">
+      <!-- Formulaire dans une card -->
+      <VBox layoutX="30" layoutY="140" prefWidth="840" prefHeight="480" styleClass="card" spacing="15">
          <children>
 
-            <Label text="Titre"/>
-            <TextField fx:id="titretext"/>
+            <GridPane hgap="15" vgap="15">
+               <columnConstraints>
+                  <ColumnConstraints halignment="RIGHT" minWidth="120" prefWidth="120"/>
+                  <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
+               </columnConstraints>
 
-            <Label text="Type"/>
-            <TextField fx:id="typetext"/>
+               <!-- Titre -->
+               <Label text="Titre *" GridPane.columnIndex="0" GridPane.rowIndex="0" 
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="titretext" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                         promptText="Ex: Randonnée en montagne"
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
 
-            <Label text="Genre (MASCULIN/FEMININ/MIXTE)"/>
-            <TextField fx:id="genretext"/>
+               <!-- Type -->
+               <Label text="Type *" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="typetext" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                         promptText="Ex: Sport, Culture, Loisir"
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
 
-            <Label text="Lieu"/>
-            <TextField fx:id="lieu"/>
+               <!-- Genre -->
+               <Label text="Genre *" GridPane.columnIndex="0" GridPane.rowIndex="2"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="genretext" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                         promptText="MASCULIN / FEMININ / MIXTE"
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
 
-            <Label text="Date activité"/>
-            <DatePicker fx:id="datePicker"/>
+               <!-- Lieu -->
+               <Label text="Lieu *" GridPane.columnIndex="0" GridPane.rowIndex="3"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="lieu" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                         promptText="Ex: Parc National, Centre-ville"
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
 
-            <Label text="Heure (HH:mm)"/>
-            <TextField fx:id="heureField" promptText="18:30"/>
+               <!-- Date -->
+               <Label text="Date *" GridPane.columnIndex="0" GridPane.rowIndex="4"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <DatePicker fx:id="datePicker" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                          promptText="Sélectionnez une date"
+                          style="-fx-background-radius: 8;"/>
 
-            <Label text="Description"/>
-            <TextField fx:id="destext"/>
+               <!-- Heure -->
+               <Label text="Heure *" GridPane.columnIndex="0" GridPane.rowIndex="5"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="heureField" GridPane.columnIndex="1" GridPane.rowIndex="5"
+                         promptText="Ex: 14:30"
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
 
-            <Label text="Createur ID"/>
-            <TextField fx:id="createurIdText" promptText="1"/>
+               <!-- Description -->
+               <Label text="Description" GridPane.columnIndex="0" GridPane.rowIndex="6"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="destext" GridPane.columnIndex="1" GridPane.rowIndex="6"
+                         promptText="Décrivez l'activité..."
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
 
-            <HBox spacing="10">
+               <!-- Créateur ID -->
+               <Label text="Créateur ID *" GridPane.columnIndex="0" GridPane.rowIndex="7"
+                      style="-fx-font-weight: bold; -fx-text-fill: #374151;"/>
+               <TextField fx:id="createurIdText" GridPane.columnIndex="1" GridPane.rowIndex="7"
+                         promptText="1"
+                         style="-fx-background-radius: 8; -fx-padding: 10;"/>
+            </GridPane>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <!-- Boutons d'action -->
+            <HBox spacing="15" alignment="CENTER">
                <children>
-                  <Button text="Ajouter" onAction="#ajouteractivite"/>
-                  <Button text="Historique" onAction="#goHistorique"/>
+                  <Button text="✅ Ajouter l'Activité" onAction="#ajouteractivite" 
+                          styleClass="btn-primary" prefWidth="200" prefHeight="45"/>
+                  <Button text="📋 Voir l'Historique" onAction="#goHistorique" 
+                          styleClass="btn-green" prefWidth="200" prefHeight="45"/>
                </children>
             </HBox>
 
          </children>
+         <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+         </padding>
       </VBox>
 
    </children>

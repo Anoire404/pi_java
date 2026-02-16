@@ -1,0 +1,282 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-background-color: linear-gradient(to bottom right, #0ea5e9, #22c55e);
+}
+
+.header {
+    -fx-background-color: rgba(255,255,255,0.12);
+    -fx-background-radius: 18;
+    -fx-padding: 16 18 16 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 18, 0.2, 0, 6);
+}
+
+.title {
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.subtitle {
+    -fx-text-fill: rgba(255,255,255,0.85);
+    -fx-font-size: 13px;
+}
+
+.card {
+    -fx-background-color: rgba(255,255,255,0.96);
+    -fx-background-radius: 18;
+    -fx-padding: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 18, 0.25, 0, 8);
+}
+
+.btn-primary {
+    -fx-background-color: #0ea5e9;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14;
+    -fx-padding: 12 18 12 18;
+}
+.btn-primary:hover { -fx-opacity: 0.92; }
+
+.btn-green {
+    -fx-background-color: #22c55e;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14;
+    -fx-padding: 12 18 12 18;
+}
+.btn-green:hover { -fx-opacity: 0.92; }
+
+.btn-success {
+    -fx-background-color: #10b981;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14;
+    -fx-padding: 12 18 12 18;
+}
+.btn-success:hover { -fx-opacity: 0.92; }
+
+.btn-dark {
+    -fx-background-color: #111827;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14;
+    -fx-padding: 12 18 12 18;
+}
+.btn-dark:hover { -fx-opacity: 0.92; }
+
+.btn-outline {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(255,255,255,0.7);
+    -fx-border-width: 2;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 10 18 10 18;
+}
+.btn-outline:hover { -fx-background-color: rgba(255,255,255,0.12); }
+
+.icon {
+    -fx-font-size: 18px;
+}
+
+.grid-gap {
+    -fx-hgap: 14;
+    -fx-vgap: 14;
+}
+
+/* Styles pour les TextFields */
+.text-field {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10;
+    -fx-font-size: 14px;
+}
+
+.text-field:focused {
+    -fx-border-color: #0ea5e9;
+    -fx-border-width: 2;
+}
+
+/* Styles pour les TextArea */
+.text-area {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.text-area:focused {
+    -fx-border-color: #0ea5e9;
+    -fx-border-width: 2;
+}
+
+.text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+}
+
+/* Styles pour les DatePicker */
+.date-picker {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+}
+
+.date-picker .text-field {
+    -fx-background-radius: 8;
+}
+
+/* Styles pour ComboBox */
+.combo-box {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.combo-box:focused {
+    -fx-border-color: #0ea5e9;
+    -fx-border-width: 2;
+}
+
+/* Styles pour ListView */
+.list-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+}
+
+.list-view .list-cell:filled:selected {
+    -fx-background-color: rgba(14, 165, 233, 0.1);
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: rgba(14, 165, 233, 0.05);
+}
+
+/* Styles pour TableView */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: #f3f4f6;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+    -fx-padding: 12 8;
+    -fx-font-size: 13px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f3f4f6;
+}
+
+.table-view .table-cell {
+    -fx-padding: 10 8;
+    -fx-border-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-font-size: 13px;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #f9fafb;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: rgba(14, 165, 233, 0.15);
+}
+
+.table-view .table-row-cell:hover {
+    -fx-background-color: rgba(14, 165, 233, 0.08);
+}
+
+.table-view:focused .table-row-cell:selected {
+    -fx-background-color: rgba(14, 165, 233, 0.2);
+}
+
+/* Placeholder quand la table est vide */
+.table-view .placeholder .label {
+    -fx-text-fill: #9ca3af;
+    -fx-font-size: 14px;
+}
+
+/* Styles pour Spinner */
+.spinner {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+}
+
+.spinner .text-field {
+    -fx-background-radius: 6;
+    -fx-padding: 6;
+}
+
+/* Styles pour Separator */
+.separator {
+    -fx-background-color: #e5e7eb;
+}
+
+/* Card d'activité */
+.activity-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0.15, 0, 2);
+}
+
+.activity-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 12, 0.2, 0, 4);
+}
+
+/* Labels */
+.label {
+    -fx-text-fill: #374151;
+}
+
+.label-bold {
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+/* Scroll Bar */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #d1d5db;
+    -fx-background-radius: 8;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #9ca3af;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}

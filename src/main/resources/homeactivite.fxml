@@ -1,24 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <AnchorPane xmlns="http://javafx.com/javafx/20"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="controller.HomeController"
-            prefWidth="900" prefHeight="650">
+            prefWidth="900" prefHeight="650"
+            stylesheets="@style/theme.css"
+            styleClass="root">
 
     <children>
-        <Label layoutX="20" layoutY="15" text="Historique / Feed des activités"
-               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
 
-        <Button layoutX="20" layoutY="45" text="Retour" onAction="#retour"/>
-        <Button layoutX="90" layoutY="45" text="Refresh" onAction="#refreshButton"/>
-        <Button layoutX="170" layoutY="45" text="Supprimer" onAction="#supprimerSelection"/>
-        <Button layoutX="260" layoutY="45" text="Modifier" onAction="#modifierSelection"/>
+        <!-- Header -->
+        <VBox layoutX="30" layoutY="25" prefWidth="840" styleClass="header">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="15">
+                    <children>
+                        <Button text="← Retour" onAction="#retour"
+                                style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 16;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="📋 Historique des Activités" styleClass="title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="🔄 Actualiser" onAction="#refreshButton"
+                                style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 16;"/>
+                    </children>
+                </HBox>
+                <Label text="Gérez vos activités publiées" styleClass="subtitle"/>
+            </children>
+        </VBox>
 
-        <ListView fx:id="feedList"
-                  layoutX="20" layoutY="85"
-                  prefWidth="860" prefHeight="540"/>
+        <!-- Actions et Liste -->
+        <VBox layoutX="30" layoutY="140" prefWidth="840" prefHeight="480" styleClass="card" spacing="15">
+            <children>
+                <!-- Boutons d'action -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <children>
+                        <Button text="✏️ Modifier" onAction="#modifierSelection" 
+                                styleClass="btn-primary" prefWidth="140"/>
+                        <Button text="🗑️ Supprimer" onAction="#supprimerSelection" 
+                                style="-fx-background-color: #ef4444; -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 10 20; -fx-font-weight: bold;"
+                                prefWidth="140"/>
+                    </children>
+                </HBox>
+
+                <!-- Liste des activités -->
+                <ListView fx:id="feedList" VBox.vgrow="ALWAYS"
+                         style="-fx-background-color: transparent; -fx-background-insets: 0;"/>
+            </children>
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+        </VBox>
+
     </children>
 </AnchorPane>

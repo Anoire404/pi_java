@@ -6,11 +6,18 @@
 
 <VBox alignment="TOP_CENTER" spacing="20.0" style="-fx-padding: 20;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.GestionProduitsController">
     <children>
-        <Text text="GESTION DES PRODUITS">
-            <font>
-                <Font name="System Bold" size="20.0" />
-            </font>
-        </Text>
+        <HBox alignment="CENTER_LEFT" prefWidth="860.0">
+            <children>
+                <Button onAction="#handleRetour" style="-fx-background-color: #95a5a6;" text="← Retour" textFill="WHITE" />
+                <Region prefWidth="20.0" />
+                <Text text="GESTION DES PRODUITS">
+                    <font>
+                        <Font name="System Bold" size="20.0" />
+                    </font>
+                </Text>
+                <Region HBox.hgrow="ALWAYS" />
+            </children>
+        </HBox>
 
         <HBox alignment="CENTER_RIGHT" prefWidth="860.0">
             <children>

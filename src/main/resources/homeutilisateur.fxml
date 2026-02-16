@@ -1,33 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.*?>
 
 <AnchorPane xmlns="http://javafx.com/javafx/20"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="controller.HomeUtilisateurController"
-            prefWidth="900" prefHeight="650">
+            prefWidth="900" prefHeight="650"
+            stylesheets="@style/theme.css"
+            styleClass="root">
 
     <children>
 
-        <!-- Titre -->
-        <Label layoutX="30" layoutY="20"
-               text="📌 Liste des activités"
-               style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+        <!-- Header -->
+        <VBox layoutX="30" layoutY="25" prefWidth="840" styleClass="header">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="15">
+                    <children>
+                        <Button text="← Retour" onAction="#handleRetour"
+                                style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 16;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="📌 Liste des Activités" styleClass="title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="🔄 Actualiser" onAction="#refreshButton"
+                                style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 16;"/>
+                    </children>
+                </HBox>
+                <Label text="Découvrez toutes les activités disponibles" styleClass="subtitle"/>
+            </children>
+        </VBox>
 
-        <!-- Boutons -->
-        <Button layoutX="30" layoutY="55"
-                text="🔄 Refresh"
-                onAction="#refreshButton"/>
-
-
-
-        <!-- Liste des activités -->
-        <ListView fx:id="feedList"
-                  layoutX="30" layoutY="95"
-                  prefWidth="840" prefHeight="530"/>
+        <!-- Liste des activités dans une card -->
+        <VBox layoutX="30" layoutY="140" prefWidth="840" prefHeight="480" styleClass="card">
+            <children>
+                <ListView fx:id="feedList" VBox.vgrow="ALWAYS"
+                         style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0;"/>
+            </children>
+        </VBox>
 
     </children>
 </AnchorPane>

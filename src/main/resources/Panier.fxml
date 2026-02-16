@@ -8,6 +8,8 @@
     <children>
         <HBox alignment="CENTER_LEFT" prefWidth="860.0">
             <children>
+                <Button onAction="#handleRetour" style="-fx-background-color: #95a5a6;" text="← Retour" textFill="WHITE" />
+                <Region prefWidth="20.0" />
                 <Text text="MON PANIER">
                     <font>
                         <Font name="System Bold" size="20.0" />

@@ -4,6 +4,7 @@ import com.pi.entities.user;
 import com.pi.entities.Product;
 import com.pi.entity.ProductService;
 import com.pi.entity.PanierService;
+import com.pi.utils.SessionManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -25,6 +26,10 @@ public class DashboardClientController {
 
     public void setUser(user user) {
         this.currentUser = user;
+        
+        // ✅ Initialiser la session
+        SessionManager.getInstance().setCurrentUser(user);
+        
         welcomeLabel.setText("Bienvenue, " + user.getPrenom() + " " + user.getName());
         showCatalogue();  // ✅ Affiche le catalogue automatiquement
     }
@@ -85,6 +90,9 @@ public class DashboardClientController {
 
     @FXML
     public void handleLogout() {
+        // ✅ Nettoyer la session
+        SessionManager.getInstance().logout();
+        
         try {
             Parent root = FXMLLoader.load(getClass().getResource("/login.fxml"));
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();

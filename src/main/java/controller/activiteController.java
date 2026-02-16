@@ -128,4 +128,15 @@ public class activiteController {
         a.setHeaderText(msg);
         a.show();
     }
+
+    @FXML
+    private void handleRetour(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/PartnerHome.fxml"));
+            Parent root = loader.load();
+            titretext.getScene().setRoot(root);
+        } catch (IOException e) {
+            showError("Impossible de retourner au menu: " + e.getMessage());
+        }
+    }
 }

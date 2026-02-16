@@ -8,6 +8,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
@@ -45,32 +46,50 @@ public class HomeUtilisateurController {
                     return;
                 }
 
-                Label title = new Label("📌 " + safe(a.getTitre()));
-                title.setStyle("-fx-font-size:16px; -fx-font-weight:bold;");
+                // Titre avec icône
+                Label title = new Label("🎯 " + safe(a.getTitre()));
+                title.setStyle("-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#111827;");
 
+                // Créateur
                 Label user = new Label("👤 Créateur : " + a.getCreateurId());
+                user.setStyle("-fx-font-size:13px; -fx-text-fill:#6b7280;");
 
-                Label meta = new Label(
-                        "📍 " + safe(a.getLieu()) +
-                                "   |   🏷 " + safe(a.getType()) +
-                                "   |   👥 " + safe(a.getGenreCible())
-                );
+                // Métadonnées (lieu, type, genre)
+                HBox metaBox = new HBox(15);
+                
+                Label lieu = new Label("📍 " + safe(a.getLieu()));
+                lieu.setStyle("-fx-font-size:13px; -fx-text-fill:#374151;");
+                
+                Label type = new Label("🏷️ " + safe(a.getType()));
+                type.setStyle("-fx-font-size:13px; -fx-text-fill:#374151; -fx-background-color:#dbeafe; -fx-padding:4 10; -fx-background-radius:6;");
+                
+                Label genre = new Label("👥 " + safe(a.getGenreCible()));
+                genre.setStyle("-fx-font-size:13px; -fx-text-fill:#374151; -fx-background-color:#dcfce7; -fx-padding:4 10; -fx-background-radius:6;");
+                
+                metaBox.getChildren().addAll(lieu, type, genre);
 
+                // Date
                 String dateStr = (a.getDateActivite() != null)
                         ? a.getDateActivite().format(FMT)
                         : "N/A";
                 Label dateLabel = new Label("📅 " + dateStr);
+                dateLabel.setStyle("-fx-font-size:14px; -fx-text-fill:#059669; -fx-font-weight:bold;");
 
+                // Description
                 Label desc = new Label("📝 " + safe(a.getDescription()));
                 desc.setWrapText(true);
+                desc.setStyle("-fx-font-size:13px; -fx-text-fill:#6b7280; -fx-padding:8 0 0 0;");
 
-                VBox box = new VBox(6, title, user, meta, dateLabel, desc);
+                // Container
+                VBox box = new VBox(10, title, user, metaBox, dateLabel, desc);
                 box.setStyle(
-                        "-fx-padding:12;" +
-                                "-fx-background-color:white;" +
-                                "-fx-border-color:#dcdcdc;" +
-                                "-fx-border-radius:10;" +
-                                "-fx-background-radius:10;"
+                        "-fx-padding:16;" +
+                        "-fx-background-color:white;" +
+                        "-fx-border-color:#e5e7eb;" +
+                        "-fx-border-width:1;" +
+                        "-fx-border-radius:12;" +
+                        "-fx-background-radius:12;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 6, 0.1, 0, 2);"
                 );
 
                 setGraphic(box);
@@ -123,5 +142,16 @@ public class HomeUtilisateurController {
         a.setTitle("Erreur");
         a.setHeaderText(msg);
         a.show();
+    }
+
+    @FXML
+    private void handleRetour(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/UserHome.fxml"));
+            Parent root = loader.load();
+            feedList.getScene().setRoot(root);
+        } catch (IOException e) {
+            showError("Impossible de retourner au menu: " + e.getMessage());
+        }
     }
 }

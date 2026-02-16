@@ -261,6 +261,23 @@ public class PanierController {
     }
 
     @FXML
+    public void handleRetour() {
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/UserHome.fxml"));
+            javafx.scene.Parent root = loader.load();
+
+            javafx.stage.Stage stage = (javafx.stage.Stage) panierTable.getScene().getWindow();
+            stage.setTitle("NEX-ORA - Espace Utilisateur");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de retourner au menu: " + e.getMessage());
+        }
+    }
+
+    @FXML
     public void handleRefresh() {
         loadPanier();
         showAlert("Succès", "Panier actualisé");

@@ -1,7 +1,5 @@
 package com.pi;
 
-import com.pi.entities.user;
-import controller.DashboardClientController;  // ← Seul import nécessaire
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -9,58 +7,34 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class mainfx extends Application {
-    public static void main(String[] args){
+    
+    public static void main(String[] args) {
         launch(args);
     }
 
     @Override
     public void start(Stage stage) throws Exception {
-        // ✅ Charger DashboardClient.fxml
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/DashboardClient.fxml"));
+        
+        // ========================================
+        // CHOISISSEZ VOTRE MODE DE TEST
+        // ========================================
+        
+        // MODE 1 : TEST PARTENAIRE
+        // Décommentez les 4 lignes ci-dessous pour tester l'espace partenaire
+        // ========================================
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/PartnerHome.fxml"));
         Parent root = loader.load();
+        stage.setTitle("NEX-ORA - Espace Partenaire");
 
-        // Créer un utilisateur de test
-        user testUser = new user();
-        testUser.setId(2);  // ID pour client
-        testUser.setName("Client");
-        testUser.setPrenom("Test");
-        testUser.setEmail("client1@test.com");
-        testUser.setRole("client");
-
-        // ✅ Cast correct vers DashboardClientController
-        DashboardClientController controller = loader.getController();
-        controller.setUser(testUser);
-
-        stage.setTitle("NEX-ORA - Dashboard Client");
-        stage.setScene(new Scene(root));
+        
+        // MODE 2 : TEST CLIENT (Actif par défaut)
+        // ========================================
+        /*FXMLLoader loader = new FXMLLoader(getClass().getResource("/UserHome.fxml"));
+        Parent root = loader.load();
+        stage.setTitle("NEX-ORA - Espace Utilisateur");
+        */
+        // Afficher la fenêtre
+        stage.setScene(new Scene(root, 900, 650));
         stage.show();
     }
 }
-/*package com.pi;
-
-import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-
-public class mainfx extends Application {
-
-    @Override
-    public void start(Stage stage) throws Exception {
-
-        // Charger la première interface (liste des activités utilisateur)
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/homeutilisateur.fxml")
-        );
-
-        Scene scene = new Scene(loader.load(), 900, 600);
-
-        stage.setTitle("Gestion des Activités");
-        stage.setScene(scene);
-        stage.show();
-    }
-
-    public static void main(String[] args) {
-        launch();
-    }
-}*/

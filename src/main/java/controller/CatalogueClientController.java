@@ -113,7 +113,9 @@ public class CatalogueClientController {
                 } else {
                     Product product = getTableView().getItems().get(getIndex());
                     if (product.getQuantite() <= 0) {
-                        setGraphic(new Label("Rupture de stock"));
+                        Label label = new Label("Rupture de stock");
+                        label.setStyle("-fx-text-fill: #e74c3c;");
+                        setGraphic(label);
                     } else {
                         quantitySpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, product.getQuantite(), 1));
                         setGraphic(box);
@@ -126,10 +128,8 @@ public class CatalogueClientController {
     private void loadProduits() {
         try {
             produitsList.clear();
-            // Afficher uniquement les produits en stock et actifs
-            produitsList.addAll(productService.afficher().stream()
-                    .filter(p -> p.getQuantite() > 0 && "actif".equals(p.getStatut()))
-                    .toList());
+            // Afficher TOUS les produits de la base de données
+            produitsList.addAll(productService.afficher());
             produitsTable.setItems(produitsList);
             System.out.println("✅ " + produitsList.size() + " produits chargés dans le catalogue");
         } catch (SQLException e) {
@@ -150,11 +150,10 @@ public class CatalogueClientController {
             ObservableList<Product> filteredList = FXCollections.observableArrayList();
 
             for (Product p : productService.afficher()) {
-                if (p.getQuantite() > 0 && "actif".equals(p.getStatut())) {
-                    if (p.getNom().toLowerCase().contains(searchText) ||
-                            p.getDescription().toLowerCase().contains(searchText)) {
-                        filteredList.add(p);
-                    }
+                // Rechercher dans TOUS les produits sans filtrage
+                if (p.getNom().toLowerCase().contains(searchText) ||
+                        p.getDescription().toLowerCase().contains(searchText)) {
+                    filteredList.add(p);
                 }
             }
 
@@ -176,6 +175,48 @@ public class CatalogueClientController {
         loadProduits();
         searchField.clear();
         showAlert("Succès", "Catalogue actualisé");
+    }
+
+    @FXML
+    public void handleGoToPanier() {
+        try {
+            if (currentUser == null) {
+                showAlert("Erreur", "Aucun utilisateur connecté");
+                return;
+            }
+
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/Panier.fxml"));
+            javafx.scene.Parent root = loader.load();
+
+            PanierController controller = loader.getController();
+            controller.setUser(currentUser);
+
+            javafx.stage.Stage stage = (javafx.stage.Stage) produitsTable.getScene().getWindow();
+            stage.setTitle("Mon Panier");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible d'ouvrir le panier: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void handleRetour() {
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/UserHome.fxml"));
+            javafx.scene.Parent root = loader.load();
+
+            javafx.stage.Stage stage = (javafx.stage.Stage) produitsTable.getScene().getWindow();
+            stage.setTitle("NEX-ORA - Espace Utilisateur");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de retourner au menu: " + e.getMessage());
+        }
     }
 
     private void handleAddToCart(Product product, int quantity) {
