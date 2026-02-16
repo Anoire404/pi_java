@@ -1,4 +1,4 @@
-package com.pi.entity;
+package com.pi.service;
 
 import com.pi.entities.CommandeItem;
 import com.pi.utils.mydatabase;

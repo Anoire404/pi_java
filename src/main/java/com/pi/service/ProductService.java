@@ -1,7 +1,6 @@
 // src/main/java/com/pi/entity/product/ProductService.java
-package com.pi.entity;
+package com.pi.service;
 
-import com.pi.entity.icrud;
 import com.pi.entities.Product;
 import com.pi.utils.mydatabase;
 import java.sql.*;
