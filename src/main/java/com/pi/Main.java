@@ -1,10 +1,10 @@
 package com.pi;
 
-<<<<<<< HEAD
+//<<<<<<< HEAD
 import com.pi.entities.Destination;
 import com.pi.entities.user;
 import com.pi.entity.DestinationService;
-=======
+//=======
 import com.pi.entities.activite;
 import com.pi.entities.Candidatureactivite;
 
@@ -13,23 +13,23 @@ import com.pi.entity.ActiviteService;
 
 import com.pi.entity.CandidatureService;
 import com.pi.entity.ChatService;
->>>>>>> 2607d1ebd4f69b248fa5cfae51d4f0ac13f09811
+//>>>>>>> 2607d1ebd4f69b248fa5cfae51d4f0ac13f09811
 import com.pi.entity.userservice;
 import com.pi.utils.mydatabase;
 
 import java.sql.SQLException;
-<<<<<<< HEAD
+//<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-=======
+//=======
 import java.time.LocalDateTime;
->>>>>>> 2607d1ebd4f69b248fa5cfae51d4f0ac13f09811
+//>>>>>>> 2607d1ebd4f69b248fa5cfae51d4f0ac13f09811
 
 public class Main {
     public static void main(String[] args){
         userservice user = new userservice();
-<<<<<<< HEAD
+//<<<<<<< HEAD
         DestinationService destinationService= new DestinationService();
        // try {
 //            //user.ajouter(new user("Douiri","anouerdouiri7050@gmail.com","Anouer"));
@@ -66,21 +66,21 @@ public class Main {
    }
 
 }
-=======
-        int activiteIdToUpdate = 1;
-        ActiviteService activiteService = new ActiviteService();
-        CandidatureService candidatureService = new CandidatureService();
-        ChatService chatService = new ChatService();
-        try {
-           // user.ajouter(new user("Douiri","anouerdouiri7050@gmail.com","Anouer"));
-           // user.supprimer(1);
-            System.out.println(user.afficher());
-        } catch (SQLException ex) {
-            System.out.println(ex.getMessage());
-        }
-
-        try {
-            // 1) AJOUT ACTIVITE (Create)
+//=======
+//        int activiteIdToUpdate = 1;
+//        ActiviteService activiteService = new ActiviteService();
+//        CandidatureService candidatureService = new CandidatureService();
+//        ChatService chatService = new ChatService();
+//        try {
+//           // user.ajouter(new user("Douiri","anouerdouiri7050@gmail.com","Anouer"));
+//           // user.supprimer(1);
+//            System.out.println(user.afficher());
+//        } catch (SQLException ex) {
+//            System.out.println(ex.getMessage());
+//        }
+//
+//        try {
+//            // 1) AJOUT ACTIVITE (Create)
             // =========================
             /*activite act = new activite();
             act.setTitre("Camping Ain Draham");
@@ -96,10 +96,10 @@ public class Main {
             // =========================
             // 2) AFFICHER ACTIVITES (Read)
             // =========================
-            System.out.println("\n=== 📌 Liste des activités ===");
-            for (activite a : activiteService.afficher()) {
-                System.out.println(a);
-            }
+//            System.out.println("\n=== 📌 Liste des activités ===");
+//            for (activite a : activiteService.afficher()) {
+//                System.out.println(a);
+         //   }
             // =========================
             // 3) MODIFIER ACTIVITE (Update)
             // =========================
@@ -133,21 +133,21 @@ public class Main {
             /*int user1 = 1;
             int user2 = 2;
 
-            int convId = chatService.getOrCreateConversation(user1, user2);
-            System.out.println("\n✅ Conversation ID = " + convId);
+//            int convId = chatService.getOrCreateConversation(user1, user2);
+//            System.out.println("\n✅ Conversation ID = " + convId);
 
-            chatService.envoyerMessage(convId, user1, "Salut, tu viens au camping ?");
-            chatService.envoyerMessage(convId, user2, "Oui, je confirme !");
-
-            System.out.println("\n=== 💬 Messages de la conversation ===");
-            chatService.lireMessages(convId).forEach(System.out::println);
-            //6) SUPPRIMER (Delete) - option
-            // =========================
-             activiteService.supprimer(activiteIdToUpdate);
-*/
-        }catch (Exception e) {
-            System.out.println("❌ Erreur dans Main : " + e.getMessage());
-            e.printStackTrace();
-        }
-}}
->>>>>>> 2607d1ebd4f69b248fa5cfae51d4f0ac13f09811
+//            chatService.envoyerMessage(convId, user1, "Salut, tu viens au camping ?");
+//            chatService.envoyerMessage(convId, user2, "Oui, je confirme !");
+//
+//            System.out.println("\n=== 💬 Messages de la conversation ===");
+//            chatService.lireMessages(convId).forEach(System.out::println);
+//            //6) SUPPRIMER (Delete) - option
+//            // =========================
+//             activiteService.supprimer(activiteIdToUpdate);
+//*/
+//        }catch (Exception e) {
+//            System.out.println("❌ Erreur dans Main : " + e.getMessage());
+//            e.printStackTrace();
+//        }
+//}}
+//>>>>>>> 2607d1ebd4f69b248fa5cfae51d4f0ac13f09811

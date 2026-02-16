@@ -111,6 +111,14 @@ public class DestinationController {
         addButtonToTable();
         loadDestinations();
 
+        TextField[] champs = {nomField, descriptionField, localisationField, statutField, imagesField};
+        for (TextField champ : champs) {
+            champ.textProperty().addListener((obs, oldText, newText) -> {
+                if (!newText.isEmpty()) {
+                    champ.setStyle(null); // supprime le rouge quand le champ est rempli
+                }
+            });
+        }
 
     }
 
@@ -125,12 +133,55 @@ public class DestinationController {
         }
     }
 
+
+//ce ci pour controle de saisie
+    private boolean validerChamps() {
+        if (nomField.getText().isEmpty() ||
+                descriptionField.getText().isEmpty() ||
+                localisationField.getText().isEmpty() ||
+                statutField.getText().isEmpty() ||
+                imagesField.getText().isEmpty()) {
+
+            showAlert("Champs manquants", "Veuillez remplir tous les champs avant de continuer !");
+            return false;
+        }
+        return true;
+    }
+//ce ci pour le champs vide rouge
+    private boolean validerChampsAvecStyle() {
+        boolean valide = true;
+
+        // Liste de tous les champs à valider
+        TextField[] champs = {nomField, descriptionField, localisationField, statutField, imagesField};
+
+        for (TextField champ : champs) {
+            if (champ.getText().isEmpty()) {
+                // Champ vide → bordure rouge
+                champ.setStyle("-fx-border-color: red; -fx-border-width: 2px;");
+                valide = false;
+            } else {
+                // Champ rempli → bordure normale
+                champ.setStyle(null);
+            }
+        }
+
+        if (!valide) {
+            showAlert("Champs manquants", "Veuillez remplir tous les champs en rouge avant de continuer !");
+        }
+
+        return valide;
+    }
+
+
+
     // ======================= AJOUTER =======================
     @FXML
     public void ajouterDestination() {
+        if (!validerChampsAvecStyle()) {
+            return; // arrête si validation échoue
+        }
 
         try {
-
             List<String> imagesList = new ArrayList<>();
             if (!imagesField.getText().isEmpty()) {
                 imagesList = Arrays.asList(imagesField.getText().split(","));
@@ -155,12 +206,15 @@ public class DestinationController {
         }
     }
 
+
     // ======================= MODIFIER =======================
     @FXML
     public void modifierDestination() {
+        if (!validerChampsAvecStyle()) {
+            return; // arrête si validation échoue
+        }
 
         try {
-
             List<String> imagesList = new ArrayList<>();
             if (!imagesField.getText().isEmpty()) {
                 imagesList = Arrays.asList(imagesField.getText().split(","));
@@ -190,6 +244,7 @@ public class DestinationController {
             showAlert("Erreur DB", e.getMessage());
         }
     }
+
 
     // ======================= BOUTONS TABLE =======================
     private void addButtonToTable() {

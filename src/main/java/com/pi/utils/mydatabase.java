@@ -54,11 +54,23 @@ public class mydatabase {
                 + "noteMoyenne DOUBLE"
                 + ")";
 
+
+        String sql_conversation = "CREATE TABLE IF NOT EXISTS conversation ("
+                + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "user1_id INT NOT NULL, "
+                + "user2_id INT NOT NULL, "
+                + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                + "FOREIGN KEY (user1_id) REFERENCES user(id) ON DELETE CASCADE, "
+                + "FOREIGN KEY (user2_id) REFERENCES user(id) ON DELETE CASCADE"
+                + ")";
+
+
         try {
             Statement st = connection.createStatement();
             st.executeUpdate(sql_destination);
             st.executeUpdate(sql_partenaire);
             st.executeUpdate(sql_activites);
+            st.executeUpdate(sql_conversation);
             st.close();
             System.out.println("Les tables sont crees verified/created successfully");
         } catch (SQLException e) {
