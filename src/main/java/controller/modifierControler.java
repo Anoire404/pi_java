@@ -53,7 +53,7 @@ public class modifierControler {
 
             userservice.modifier(userActuel);
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Login.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
             Parent root = loader.load();
 
             LoginController lc = loader.getController();

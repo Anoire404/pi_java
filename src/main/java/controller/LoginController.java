@@ -9,10 +9,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.io.IOException;
@@ -41,6 +38,9 @@ public class LoginController implements Initializable {
     private TableColumn<user, String> roleT;
 
     @FXML
+    private TableColumn<user, String>  mdpT;
+
+    @FXML
     private TextField nomtext;
 
     @FXML
@@ -53,7 +53,10 @@ public class LoginController implements Initializable {
     private TextField numtel;
 
     @FXML
-    private TextField textrole;
+    private TextField mdp;
+
+    @FXML
+    private ComboBox<String> textrole;
 
     private userservice userservice = new userservice();
 
@@ -64,7 +67,15 @@ public class LoginController implements Initializable {
         prenomT.setCellValueFactory(new PropertyValueFactory<>("prenom"));
         emailT.setCellValueFactory(new PropertyValueFactory<>("email"));
         numT.setCellValueFactory(new PropertyValueFactory<>("num"));
-        roleT.setCellValueFactory(new PropertyValueFactory<>("role"));
+        roleT.setCellValueFactory((new PropertyValueFactory<>("role")));
+        textrole.setItems(FXCollections.observableArrayList(
+                "Admin",
+                "Client",
+                "Employe"
+        ));
+        mdpT.setCellValueFactory(new PropertyValueFactory<>("mdp"));
+
+
 
         afficherUsers();
     }
@@ -79,13 +90,19 @@ public class LoginController implements Initializable {
     public void ajouteruser() {
         try {
             int tel = Integer.parseInt(numtel.getText());
+            String role = textrole.getValue();
 
+            if(role == null){
+                showError("Veuillez choisir un rôle");
+                return;
+            }
             user u = new user(
                     nomtext.getText(),
                     emailtext.getText(),
                     prenomtext.getText(),
                     tel,
-                    textrole.getText()
+                    role,
+                    mdp.getText()
             );
 
             userservice.ajouter(u);
@@ -180,7 +197,9 @@ public class LoginController implements Initializable {
         prenomtext.clear();
         emailtext.clear();
         numtel.clear();
-        textrole.clear();
+        textrole.setValue(null);
+        mdp.clear();
+
     }
 
     private void showError(String msg) {

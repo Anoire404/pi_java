@@ -7,16 +7,18 @@ public class user {
     private  String prenom;
     private  int num;
     private  String role;
+    private  String mdp;
 
     public user(){}
 
 
-    public user( String name, String email, String prenom,int num,String role) {
+    public user( String name, String email, String prenom,int num,String role,String mdp) {
         this.name = name;
         this.email = email;
         this.prenom = prenom;
         this.num = num;
         this.role = role;
+        this.mdp = mdp;
     }
 
 
@@ -68,6 +70,13 @@ public class user {
         this.role = role;
     }
 
+    public String getMdp() {
+        return mdp;
+    }
+    public void setMdp(String mdp) {
+        this.mdp = mdp;
+    }
+
     @Override
     public String toString() {
         return "user{" +
@@ -77,6 +86,10 @@ public class user {
                 ", prenom='" + prenom + '\'' +
                 ", num=" + num +
                 ", role='" + role + '\'' +
+                ", mdp='" + mdp + '\'' +
                 '}';
     }
+
+
+
 }

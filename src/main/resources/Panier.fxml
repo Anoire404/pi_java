@@ -1,14 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<VBox spacing="16" style="-fx-background-color: #F8FAFC; -fx-padding: 16;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PanierController">
 
-</AnchorPane>
+    <!-- HEADER -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Button styleClass="btn-back" text="← Retour" />
+        <Text text="MON PANIER" styleClass="section-title" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#handleRefresh" styleClass="btn-secondary" text="🔄" />
+    </HBox>
+
+    <!-- TABLE -->
+    <VBox spacing="12" VBox.vgrow="ALWAYS" styleClass="panel-white">
+        <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+        
+        <TableView fx:id="panierTable" styleClass="table-white-simple" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="produitColumn" prefWidth="280" text="Produit" />
+                <TableColumn fx:id="prixUnitaireColumn" prefWidth="120" text="Prix unitaire" />
+                <TableColumn fx:id="quantiteColumn" prefWidth="100" text="Quantité" />
+                <TableColumn fx:id="totalColumn" prefWidth="120" text="Total" />
+                <TableColumn fx:id="actionsColumn" prefWidth="180" text="Actions" />
+            </columns>
+        </TableView>
+        
+        <!-- FOOTER WITH TOTAL -->
+        <Separator />
+        <HBox alignment="CENTER_RIGHT" spacing="16">
+            <Label fx:id="totalLabel" text="Total: 0.00 DH" style="-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #111827;" />
+            <Button onAction="#handleViderPanier" styleClass="btn-danger" text="🗑️ Vider" />
+            <Button onAction="#handleValiderCommande" styleClass="btn-success" text="✓ Valider" />
+        </HBox>
+    </VBox>
+
+</VBox>

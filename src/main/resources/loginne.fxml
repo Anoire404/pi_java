@@ -1,14 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<BorderPane prefHeight="600.0" prefWidth="900.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.Loginne">
 
-</AnchorPane>
+    <!-- TOP BAR -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="top-bar-white">
+            <padding><Insets top="16" right="32" bottom="16" left="32"/></padding>
+            <Text styleClass="logo-top-white" text="NEXORA" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button styleClass="btn-back" text="← Retour" />
+        </HBox>
+    </top>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <HBox alignment="CENTER" style="-fx-background-color: #F8FAFC;">
+            
+            <VBox spacing="24" styleClass="panel-white" prefWidth="450" alignment="CENTER">
+                <padding><Insets top="48" right="48" bottom="48" left="48"/></padding>
+                
+                <VBox alignment="CENTER" spacing="8">
+                    <Text text="CONNEXION" styleClass="page-title" />
+                    <Label text="Connectez-vous à votre compte" style="-fx-text-fill: #6B7280; -fx-font-size: 14px;" />
+                </VBox>
+                
+                <VBox spacing="20" prefWidth="350">
+                    <padding><Insets top="24"/></padding>
+                    
+                    <VBox spacing="12">
+                        <Label text="Email" styleClass="field-label-white" />
+                        <TextField fx:id="emailL" styleClass="field-white-simple" promptText="votre@email.com" />
+                    </VBox>
+                    
+                    <VBox spacing="12">
+                        <Label text="Mot de passe" styleClass="field-label-white" />
+                        <TextField fx:id="motp" styleClass="field-white-simple" promptText="••••••••" />
+                    </VBox>
+                    
+                    <Button onAction="#login" styleClass="btn-violet" text="Se connecter" prefWidth="Infinity">
+                        <padding><Insets top="14" right="24" bottom="14" left="24"/></padding>
+                    </Button>
+                </VBox>
+                
+            </VBox>
+            
+        </HBox>
+    </center>
+
+</BorderPane>

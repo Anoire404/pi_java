@@ -16,13 +16,14 @@ public class userservice implements icrud<user> {
 
     @Override
     public void ajouter(user user) throws SQLException {
-        String sql = "INSERT INTO `users`(`prenom`, `nom`, `email`, `num`, `role`) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO `users`(`prenom`, `nom`, `email`, `num`, `role`,`mdp`) VALUES (?, ?, ?, ?, ?,?)";
         PreparedStatement ps = con.prepareStatement(sql);
         ps.setString(1, user.getPrenom());
         ps.setString(2, user.getName());
         ps.setString(3, user.getEmail());
         ps.setInt(4, user.getNum());
         ps.setString(5, user.getRole());
+        ps.setString(6,user.getMdp());
         ps.executeUpdate();
         System.out.println("Utilisateur ajouté avec succès");
     }
@@ -44,7 +45,7 @@ public class userservice implements icrud<user> {
     @Override
     public void modifier(user u) throws SQLException {
 
-        String sql = "UPDATE users SET prenom=?, nom=?, email=?, num=?, role=? WHERE id=?";
+        String sql = "UPDATE users SET prenom=?, nom=?, email=?, num=?, role=? ,mdp=? WHERE id=?";
 
         PreparedStatement ps = con.prepareStatement(sql);
         ps.setString(1, u.getPrenom());
@@ -53,6 +54,7 @@ public class userservice implements icrud<user> {
         ps.setInt(4, u.getNum());
         ps.setString(5, u.getRole());
         ps.setInt(6, u.getId());
+        ps.setString(7,u.getMdp());
 
         ps.executeUpdate();
 
@@ -74,6 +76,7 @@ public class userservice implements icrud<user> {
             user.setEmail(rs.getString("email"));
             user.setNum(rs.getInt("num"));
             user.setRole(rs.getString("role"));
+            user.setMdp(rs.getString("mdp"));
             users.add(user);
         }
         return users;
