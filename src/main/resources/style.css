@@ -710,3 +710,251 @@ TableView .table-cell {
 .shadow-lg {
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 12, 0, 0, 4);
 }
+
+
+/* =====================================
+   SCROLL PANE STYLES
+===================================== */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10px;
+}
+
+.scroll-pane > .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-height: 10px;
+}
+
+.scroll-pane > .scroll-bar:vertical > .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 5px;
+    -fx-background-insets: 2;
+}
+
+.scroll-pane > .scroll-bar:horizontal > .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 5px;
+    -fx-background-insets: 2;
+}
+
+.scroll-pane > .scroll-bar:vertical > .thumb:hover,
+.scroll-pane > .scroll-bar:horizontal > .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.scroll-pane > .scroll-bar:vertical > .thumb:pressed,
+.scroll-pane > .scroll-bar:horizontal > .thumb:pressed {
+    -fx-background-color: #64748B;
+}
+
+.scroll-pane > .scroll-bar > .increment-button,
+.scroll-pane > .scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .scroll-bar > .increment-button > .increment-arrow,
+.scroll-pane > .scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+/* Smooth scrolling */
+.scroll-pane {
+    -fx-smooth: true;
+}
+
+/* =====================================
+   BUTTON STYLES (si pas déjà définis)
+===================================== */
+.btn-primary {
+    -fx-background-color: #7C3AED;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 6px;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #6D28D9;
+}
+
+.btn-success {
+    -fx-background-color: #10B981;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 6px;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+.btn-success:hover {
+    -fx-background-color: #059669;
+}
+
+.btn-warning {
+    -fx-background-color: #F59E0B;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 6px;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+.btn-warning:hover {
+    -fx-background-color: #D97706;
+}
+
+.btn-danger {
+    -fx-background-color: #EF4444;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 6px;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #DC2626;
+}
+
+.btn-info {
+    -fx-background-color: #3B82F6;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 6px;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+.btn-info:hover {
+    -fx-background-color: #2563EB;
+}
+
+/* =====================================
+   TABLE VIEW STYLES
+===================================== */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.table-view .column-header {
+    -fx-background-color: #F9FAFB;
+    -fx-text-fill: #374151;
+    -fx-font-weight: 600;
+    -fx-font-size: 13px;
+    -fx-padding: 12px;
+}
+
+.table-view .table-cell {
+    -fx-padding: 10px;
+    -fx-text-fill: #1F2937;
+    -fx-font-size: 13px;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #EEF2FF;
+    -fx-text-fill: #4338CA;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #F9FAFB;
+}
+
+/* =====================================
+   LIST VIEW STYLES
+===================================== */
+.list-view {
+    -fx-background-color: white;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.list-cell {
+    -fx-padding: 12px;
+    -fx-text-fill: #1F2937;
+    -fx-font-size: 14px;
+}
+
+.list-cell:selected {
+    -fx-background-color: #EEF2FF;
+    -fx-text-fill: #4338CA;
+}
+
+.list-cell:hover {
+    -fx-background-color: #F9FAFB;
+}
+
+/* =====================================
+   FORM CONTROLS
+===================================== */
+.text-field, .text-area {
+    -fx-background-color: white;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 10px;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1F2937;
+}
+
+.text-field:focused, .text-area:focused {
+    -fx-border-color: #7C3AED;
+    -fx-border-width: 2px;
+}
+
+.combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.date-picker {
+    -fx-background-color: white;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+/* =====================================
+   LABELS
+===================================== */
+.label {
+    -fx-text-fill: #374151;
+    -fx-font-size: 14px;
+}
+
+/* =====================================
+   SPLIT PANE
+===================================== */
+.split-pane {
+    -fx-background-color: transparent;
+}
+
+.split-pane-divider {
+    -fx-background-color: #E5E7EB;
+    -fx-padding: 0 1 0 1;
+}

@@ -15,7 +15,8 @@
             <Text styleClass="logo-top-white" text="NEXORA" />
             <Text styleClass="version-top-white" text="• Espace Employé" />
             <Region HBox.hgrow="ALWAYS" />
-            <Button styleClass="btn-back" text="← Retour" />
+            <Button fx:id="deconnexionBtn" text="Déconnexion" onAction="#deconnexion" 
+                    style="-fx-background-color: #DC2626; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 8 16;"/>
         </HBox>
     </top>
 

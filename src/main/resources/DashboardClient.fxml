@@ -29,8 +29,14 @@
                 <padding><Insets bottom="8"/></padding>
             </Label>
             
-            <Button onAction="#showCatalogue" styleClass="menu-btn-white" text="🛍️ Catalogue" prefWidth="Infinity" />
+            <Label text="SHOPPING" style="-fx-text-fill: #9CA3AF; -fx-font-size: 11px; -fx-font-weight: 600; -fx-padding: 8 0 4 0;"/>
+            <Button onAction="#showCatalogue" styleClass="menu-btn-white" text="🛍️ Catalogue Produits" prefWidth="Infinity" />
             <Button onAction="#showMesCommandes" styleClass="menu-btn-white" text="📋 Mes Commandes" prefWidth="Infinity" />
+            
+            <Label text="DÉCOUVRIR" style="-fx-text-fill: #9CA3AF; -fx-font-size: 11px; -fx-font-weight: 600; -fx-padding: 12 0 4 0;"/>
+            <Button onAction="#showActivites" styleClass="menu-btn-white" text="🎯 Activités" prefWidth="Infinity" />
+            <Button onAction="#showDestinations" styleClass="menu-btn-white" text="🌍 Destinations" prefWidth="Infinity" />
+            <Button onAction="#showAvis" styleClass="menu-btn-white" text="⭐ Avis et Commentaires" prefWidth="Infinity" />
             
             <Region VBox.vgrow="ALWAYS" />
             

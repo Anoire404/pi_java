@@ -1,0 +1,155 @@
+package controller;
+
+import com.pi.entities.Activite;
+import com.pi.entities.ParticipationDemande;
+import com.pi.entities.Paiement;
+import com.pi.entity.ActiviteService;
+import com.pi.entity.ParticipationDemandeService;
+import com.pi.entity.PaiementService;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
+
+import java.sql.SQLException;
+import java.util.UUID;
+
+public class InterfacePaiementController {
+    
+    @FXML private Label activiteLabel;
+    @FXML private Label prixLabel;
+    @FXML private Label clientLabel;
+    @FXML private ComboBox<String> methodePaiementCombo;
+    @FXML private TextField numeroCarteField;
+    @FXML private TextField cvvField;
+    @FXML private TextField dateExpirationField;
+    @FXML private Button payerBtn;
+    @FXML private Button annulerBtn;
+    
+    private ParticipationDemande demande;
+    private Activite activite;
+    private PaiementService paiementService;
+    private ParticipationDemandeService demandeService;
+    private ActiviteService activiteService;
+    
+    @FXML
+    public void initialize() {
+        paiementService = new PaiementService();
+        demandeService = new ParticipationDemandeService();
+        activiteService = new ActiviteService();
+        
+        methodePaiementCombo.setItems(FXCollections.observableArrayList(
+            "Carte Bancaire", "Espèces", "Virement", "Mobile Payment"
+        ));
+        methodePaiementCombo.setValue("Carte Bancaire");
+        
+        // Gérer l'affichage des champs selon la méthode
+        methodePaiementCombo.setOnAction(e -> {
+            String methode = methodePaiementCombo.getValue();
+            boolean isCarteBancaire = methode.equals("Carte Bancaire");
+            numeroCarteField.setVisible(isCarteBancaire);
+            cvvField.setVisible(isCarteBancaire);
+            dateExpirationField.setVisible(isCarteBancaire);
+        });
+    }
+    
+    public void setDemande(ParticipationDemande demande, Activite activite) {
+        this.demande = demande;
+        this.activite = activite;
+        
+        activiteLabel.setText("Activité: " + activite.getNom());
+        prixLabel.setText("Montant à payer: " + activite.getPrix() + " TND");
+        clientLabel.setText("Client: " + demande.getClientNom());
+    }
+    
+    @FXML
+    private void effectuerPaiement() {
+        if (!validerPaiement()) return;
+        
+        try {
+            // Créer le paiement
+            Paiement paiement = new Paiement(
+                demande.getId(),
+                demande.getClientId(),
+                activite.getId(),
+                activite.getPrix(),
+                methodePaiementCombo.getValue()
+            );
+            paiement.setStatut("COMPLETE");
+            paiement.setReferenceTransaction("REF-" + UUID.randomUUID().toString().substring(0, 8));
+            
+            paiementService.ajouter(paiement);
+            
+            // Mettre à jour la demande
+            demande.setPaiementEffectue(true);
+            demandeService.modifier(demande);
+            
+            // Mettre à jour les places disponibles
+            activiteService.updatePlacesDisponibles(
+                activite.getId(),
+                activite.getPlacesDisponibles() - 1
+            );
+            
+            // Afficher confirmation
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Paiement réussi");
+            alert.setHeaderText("Votre paiement a été effectué avec succès !");
+            alert.setContentText(
+                "Référence: " + paiement.getReferenceTransaction() + "\n" +
+                "Montant: " + activite.getPrix() + " TND\n" +
+                "Méthode: " + methodePaiementCombo.getValue() + "\n\n" +
+                "Vous recevrez une confirmation par email à:\n" +
+                demande.getClientEmail()
+            );
+            alert.showAndWait();
+            
+            // Fermer la fenêtre
+            ((Stage) payerBtn.getScene().getWindow()).close();
+            
+        } catch (SQLException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Erreur");
+            alert.setHeaderText("Erreur lors du paiement");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void annuler() {
+        ((Stage) annulerBtn.getScene().getWindow()).close();
+    }
+    
+    private boolean validerPaiement() {
+        if (methodePaiementCombo.getValue() == null) {
+            showAlert("Veuillez sélectionner une méthode de paiement");
+            return false;
+        }
+        
+        if (methodePaiementCombo.getValue().equals("Carte Bancaire")) {
+            if (numeroCarteField.getText().isEmpty()) {
+                showAlert("Veuillez entrer le numéro de carte");
+                return false;
+            }
+            if (cvvField.getText().isEmpty()) {
+                showAlert("Veuillez entrer le CVV");
+                return false;
+            }
+            if (dateExpirationField.getText().isEmpty()) {
+                showAlert("Veuillez entrer la date d'expiration");
+                return false;
+            }
+        }
+        
+        return true;
+    }
+    
+    private void showAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Attention");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+}

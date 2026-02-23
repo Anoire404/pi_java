@@ -1,0 +1,42 @@
+# ============================================
+# Configuration Email - NEXORA
+# ============================================
+# 
+# INSTRUCTIONS:
+# 1. Copier ce fichier et le renommer en "email.properties"
+# 2. Remplir les informations ci-dessous
+# 3. Ne JAMAIS commiter email.properties dans Git
+#
+# ============================================
+
+# Configuration SMTP
+smtp.host=smtp.gmail.com
+smtp.port=587
+
+# Identifiants Email
+email.from=votre.email@gmail.com
+email.password=votre_mot_de_passe_app
+
+# Configuration Gmail:
+# 1. Activer la validation en 2 étapes
+# 2. Générer un mot de passe d'application
+# 3. Utiliser ce mot de passe ici
+
+# ============================================
+# EXEMPLES POUR AUTRES FOURNISSEURS
+# ============================================
+
+# Outlook/Hotmail:
+# smtp.host=smtp-mail.outlook.com
+# smtp.port=587
+# email.from=votre.email@outlook.com
+
+# Yahoo Mail:
+# smtp.host=smtp.mail.yahoo.com
+# smtp.port=587
+# email.from=votre.email@yahoo.com
+
+# Serveur SMTP Personnalisé:
+# smtp.host=smtp.votre-domaine.com
+# smtp.port=587
+# email.from=noreply@votre-domaine.com

@@ -38,11 +38,13 @@
                     <VBox spacing="12">
                         <Label text="Email" styleClass="field-label-white" />
                         <TextField fx:id="emailL" styleClass="field-white-simple" promptText="votre@email.com" />
+                        <Label fx:id="emailErrorLabel" style="-fx-text-fill: #DC2626; -fx-font-size: 12px;" visible="false" managed="false"/>
                     </VBox>
                     
                     <VBox spacing="12">
                         <Label text="Mot de passe" styleClass="field-label-white" />
                         <TextField fx:id="motp" styleClass="field-white-simple" promptText="••••••••" />
+                        <Label fx:id="motpErrorLabel" style="-fx-text-fill: #DC2626; -fx-font-size: 12px;" visible="false" managed="false"/>
                     </VBox>
                     
                     <Button onAction="#login" styleClass="btn-violet" text="Se connecter" prefWidth="Infinity">

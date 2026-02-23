@@ -30,11 +30,27 @@ public class userservice implements icrud<user> {
 
     @Override
     public void supprimer(int id) throws SQLException {
+        System.out.println("🗑️ Suppression de l'utilisateur #" + id + "...");
+        
+        // 1. Vérifier si cet utilisateur est un partenaire
+        PartenaireService partenaireService = new PartenaireService();
+        try {
+            partenaireService.supprimerParUserId(id);
+        } catch (SQLException e) {
+            System.out.println("⚠️ Aucun partenaire associé ou erreur: " + e.getMessage());
+        }
+        
+        // 2. Supprimer l'utilisateur
         String sql = "DELETE FROM `users` WHERE `id` = ?";
         PreparedStatement ps = con.prepareStatement(sql);
         ps.setInt(1, id);
-        ps.executeUpdate();
-        System.out.println("Utilisateur supprimé avec succès");
+        int result = ps.executeUpdate();
+        
+        if (result > 0) {
+            System.out.println("✅ Utilisateur #" + id + " supprimé avec succès");
+        } else {
+            System.out.println("⚠️ Aucun utilisateur trouvé avec l'ID #" + id);
+        }
     }
 
     // surcharge pratique pour supprimer directement un objet user
