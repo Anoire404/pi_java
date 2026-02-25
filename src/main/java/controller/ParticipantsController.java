@@ -4,6 +4,7 @@ import com.pi.entities.Activite;
 import com.pi.entities.ParticipationDemande;
 import com.pi.entity.ActiviteService;
 import com.pi.entity.ParticipationDemandeService;
+import com.pi.utils.NotificationManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -87,6 +88,13 @@ public class ParticipantsController {
             selected.setStatut("ACCEPTEE");
             demandeService.modifier(selected);
             
+            // ✅ Créer une notification pour le client
+            NotificationManager.creerNotificationAcceptation(
+                selected.getClientId(),
+                selected,
+                activite
+            );
+            
             // Décrémenter les places disponibles
             int nouvellesPlaces = activite.getPlacesDisponibles() - 1;
             ActiviteService activiteService = new ActiviteService();
@@ -142,6 +150,13 @@ public class ParticipantsController {
                 selected.setStatut("REFUSEE");
                 demandeService.modifier(selected);
                 
+                // ✅ Créer une notification pour le client
+                NotificationManager.creerNotificationRefus(
+                    selected.getClientId(),
+                    selected,
+                    activite
+                );
+                
                 // Envoyer l'email de notification
                 envoyerEmailRefus(selected);
                 
@@ -159,9 +174,16 @@ public class ParticipantsController {
     private void envoyerEmailAcceptation(ParticipationDemande demande) {
         new Thread(() -> {
             try {
-                System.out.println("📧 Envoi de l'email d'acceptation à: " + demande.getClientEmail());
+                String clientEmail = demande.getClientEmail();
+                System.out.println("📧 Envoi de l'email d'acceptation à: " + clientEmail);
                 
-                String subject = "✅ Votre demande a été acceptée - " + activite.getNom();
+                // Vérifier que l'email du client n'est pas null ou vide
+                if (clientEmail == null || clientEmail.trim().isEmpty() || clientEmail.equals("null")) {
+                    System.err.println("❌ Email du client non disponible, impossible d'envoyer la notification");
+                    return;
+                }
+                
+                String subject = " Votre demande a été acceptée - " + activite.getNom();
                 
                 // Essayer d'envoyer en HTML d'abord
                 String htmlBody = com.pi.utils.EmailService.createAcceptanceEmailHtml(
@@ -176,7 +198,7 @@ public class ParticipantsController {
                 );
                 
                 boolean sent = com.pi.utils.EmailService.sendHtmlEmail(
-                    demande.getClientEmail(),
+                    clientEmail,
                     subject,
                     htmlBody
                 );
@@ -195,7 +217,7 @@ public class ParticipantsController {
                     );
                     
                     com.pi.utils.EmailService.sendEmail(
-                        demande.getClientEmail(),
+                        clientEmail,
                         subject,
                         textBody
                     );
@@ -210,22 +232,52 @@ public class ParticipantsController {
     private void envoyerEmailRefus(ParticipationDemande demande) {
         new Thread(() -> {
             try {
-                System.out.println("📧 Envoi de l'email de refus à: " + demande.getClientEmail());
+                String clientEmail = demande.getClientEmail();
+                System.out.println("📧 Envoi de l'email de refus à: " + clientEmail);
                 
-                String subject = "❌ Votre demande a été refusée - " + activite.getNom();
-                String body = com.pi.utils.EmailService.createRejectionEmailBody(
+                // Vérifier que l'email du client n'est pas null ou vide
+                if (clientEmail == null || clientEmail.trim().isEmpty() || clientEmail.equals("null")) {
+                    System.err.println("❌ Email du client non disponible, impossible d'envoyer la notification");
+                    return;
+                }
+                
+                String subject = " Votre demande a été refusée - " + activite.getNom();
+                
+                // Essayer d'envoyer en HTML d'abord
+                String htmlBody = com.pi.utils.EmailService.createRejectionEmailHtml(
                     demande.getClientNom(),
                     activite.getNom(),
+                    activite.getLieu(),
+                    activite.getDateActivite().toString(),
                     activite.getPartenaireNom() != null ? activite.getPartenaireNom() : "Partenaire",
                     activite.getPartenaireEmail() != null ? activite.getPartenaireEmail() : "Non disponible",
                     activite.getPartenaireTelephone() != null ? activite.getPartenaireTelephone() : "Non disponible"
                 );
                 
-                com.pi.utils.EmailService.sendEmail(
-                    demande.getClientEmail(),
+                boolean sent = com.pi.utils.EmailService.sendHtmlEmail(
+                    clientEmail,
                     subject,
-                    body
+                    htmlBody
                 );
+                
+                if (!sent) {
+                    // Si l'envoi HTML échoue, essayer en texte simple
+                    String textBody = com.pi.utils.EmailService.createRejectionEmailBody(
+                        demande.getClientNom(),
+                        activite.getNom(),
+                        activite.getLieu(),
+                        activite.getDateActivite().toString(),
+                        activite.getPartenaireNom() != null ? activite.getPartenaireNom() : "Partenaire",
+                        activite.getPartenaireEmail() != null ? activite.getPartenaireEmail() : "Non disponible",
+                        activite.getPartenaireTelephone() != null ? activite.getPartenaireTelephone() : "Non disponible"
+                    );
+                    
+                    com.pi.utils.EmailService.sendEmail(
+                        clientEmail,
+                        subject,
+                        textBody
+                    );
+                }
             } catch (Exception e) {
                 System.out.println("❌ Erreur lors de l'envoi de l'email: " + e.getMessage());
                 e.printStackTrace();

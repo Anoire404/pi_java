@@ -5,6 +5,7 @@ import java.time.LocalDate;
 public class Activite {
     private int id;
     private String nom;
+    private String description;
     private String type;
     private String lieu;
     private LocalDate dateActivite;
@@ -35,6 +36,21 @@ public class Activite {
         this.partenaireId = partenaireId;
         this.dateCreation = LocalDate.now();
     }
+    
+    public Activite(String nom, String description, String type, String lieu, LocalDate dateActivite, 
+                    String images, double prix, int nombrePlaces, int partenaireId) {
+        this.nom = nom;
+        this.description = description;
+        this.type = type;
+        this.lieu = lieu;
+        this.dateActivite = dateActivite;
+        this.images = images;
+        this.prix = prix;
+        this.nombrePlaces = nombrePlaces;
+        this.placesDisponibles = nombrePlaces;
+        this.partenaireId = partenaireId;
+        this.dateCreation = LocalDate.now();
+    }
 
     // Getters et Setters
     public int getId() {
@@ -51,6 +67,14 @@ public class Activite {
 
     public void setNom(String nom) {
         this.nom = nom;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public String getType() {
@@ -154,6 +178,7 @@ public class Activite {
         return "Activite{" +
                 "id=" + id +
                 ", nom='" + nom + '\'' +
+                ", description='" + description + '\'' +
                 ", type='" + type + '\'' +
                 ", lieu='" + lieu + '\'' +
                 ", dateActivite=" + dateActivite +

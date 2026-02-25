@@ -17,34 +17,47 @@ public class ActiviteService implements icrud<Activite> {
 
     @Override
     public void ajouter(Activite activite) throws SQLException {
-        String query = "INSERT INTO activite (nom, type, lieu, date_activite, images, prix, nombre_places, places_disponibles, partenaire_id, date_creation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        // Générer une description automatique si elle est vide
+        String description = activite.getDescription();
+        if (description == null || description.trim().isEmpty()) {
+            description = com.pi.utils.HuggingFaceService.generateActivityDescription(
+                activite.getNom(),
+                activite.getType(),
+                activite.getLieu(),
+                activite.getDateActivite().toString()
+            );
+        }
+        
+        String query = "INSERT INTO activite (nom, description, type, lieu, date_activite, images, prix, nombre_places, places_disponibles, partenaire_id, date_creation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement pst = connection.prepareStatement(query)) {
             pst.setString(1, activite.getNom());
-            pst.setString(2, activite.getType());
-            pst.setString(3, activite.getLieu());
-            pst.setDate(4, Date.valueOf(activite.getDateActivite()));
-            pst.setString(5, activite.getImages());
-            pst.setDouble(6, activite.getPrix());
-            pst.setInt(7, activite.getNombrePlaces());
+            pst.setString(2, description);
+            pst.setString(3, activite.getType());
+            pst.setString(4, activite.getLieu());
+            pst.setDate(5, Date.valueOf(activite.getDateActivite()));
+            pst.setString(6, activite.getImages());
+            pst.setDouble(7, activite.getPrix());
             pst.setInt(8, activite.getNombrePlaces());
-            pst.setInt(9, activite.getPartenaireId());
-            pst.setDate(10, Date.valueOf(LocalDate.now()));
+            pst.setInt(9, activite.getNombrePlaces());
+            pst.setInt(10, activite.getPartenaireId());
+            pst.setDate(11, Date.valueOf(LocalDate.now()));
             pst.executeUpdate();
         }
     }
 
     @Override
     public void modifier(Activite activite) throws SQLException {
-        String query = "UPDATE activite SET nom=?, type=?, lieu=?, date_activite=?, images=?, prix=?, nombre_places=? WHERE id=?";
+        String query = "UPDATE activite SET nom=?, description=?, type=?, lieu=?, date_activite=?, images=?, prix=?, nombre_places=? WHERE id=?";
         try (PreparedStatement pst = connection.prepareStatement(query)) {
             pst.setString(1, activite.getNom());
-            pst.setString(2, activite.getType());
-            pst.setString(3, activite.getLieu());
-            pst.setDate(4, Date.valueOf(activite.getDateActivite()));
-            pst.setString(5, activite.getImages());
-            pst.setDouble(6, activite.getPrix());
-            pst.setInt(7, activite.getNombrePlaces());
-            pst.setInt(8, activite.getId());
+            pst.setString(2, activite.getDescription());
+            pst.setString(3, activite.getType());
+            pst.setString(4, activite.getLieu());
+            pst.setDate(5, Date.valueOf(activite.getDateActivite()));
+            pst.setString(6, activite.getImages());
+            pst.setDouble(7, activite.getPrix());
+            pst.setInt(8, activite.getNombrePlaces());
+            pst.setInt(9, activite.getId());
             pst.executeUpdate();
         }
     }
@@ -61,12 +74,32 @@ public class ActiviteService implements icrud<Activite> {
     @Override
     public List<Activite> afficher() throws SQLException {
         List<Activite> activites = new ArrayList<>();
-        // Requête simple sans JOIN pour éviter les erreurs si la table partenaire n'existe pas
-        String query = "SELECT * FROM activite WHERE date_activite >= CURDATE() ORDER BY date_activite";
+        // Requête avec JOIN pour récupérer les informations du partenaire incluant l'email
+        String query = "SELECT a.*, " +
+                      "COALESCE(p.nom_entreprise, 'Partenaire') as partenaire_nom, " +
+                      "COALESCE(u.email, '') as partenaire_email, " +
+                      "COALESCE(p.responsable_telephone, '') as partenaire_telephone " +
+                      "FROM activite a " +
+                      "LEFT JOIN partenaire p ON a.partenaire_id = p.id " +
+                      "LEFT JOIN users u ON p.user_id = u.id " +
+                      "WHERE a.date_activite >= CURDATE() " +
+                      "ORDER BY a.date_activite";
+        
         try (Statement st = connection.createStatement();
              ResultSet rs = st.executeQuery(query)) {
             while (rs.next()) {
                 activites.add(mapResultSetToActivite(rs));
+            }
+        } catch (SQLException e) {
+            // Si le JOIN échoue, utiliser la requête simple
+            System.out.println("⚠️ JOIN échoué, utilisation requête simple");
+            e.printStackTrace();
+            String simpleQuery = "SELECT * FROM activite WHERE date_activite >= CURDATE() ORDER BY date_activite";
+            try (Statement st = connection.createStatement();
+                 ResultSet rs = st.executeQuery(simpleQuery)) {
+                while (rs.next()) {
+                    activites.add(mapResultSetToActivite(rs));
+                }
             }
         }
         return activites;
@@ -76,11 +109,12 @@ public class ActiviteService implements icrud<Activite> {
         List<Activite> activites = new ArrayList<>();
         // Requête avec JOIN pour récupérer le nom du partenaire
         String query = "SELECT a.*, " +
-                      "COALESCE(p.nom, p.nom_entreprise, 'Partenaire #' + CAST(a.partenaire_id AS CHAR)) as partenaire_nom, " +
-                      "COALESCE(p.email, '') as partenaire_email, " +
-                      "COALESCE(p.telephone, '') as partenaire_telephone " +
+                      "COALESCE(p.nom_entreprise, 'Partenaire #' + CAST(a.partenaire_id AS CHAR)) as partenaire_nom, " +
+                      "COALESCE(u.email, '') as partenaire_email, " +
+                      "COALESCE(p.responsable_telephone, '') as partenaire_telephone " +
                       "FROM activite a " +
                       "LEFT JOIN partenaire p ON a.partenaire_id = p.id " +
+                      "LEFT JOIN users u ON p.user_id = u.id " +
                       "WHERE a.partenaire_id=? " +
                       "ORDER BY a.date_activite DESC";
         
@@ -147,9 +181,11 @@ public class ActiviteService implements icrud<Activite> {
         List<Activite> activites = new ArrayList<>();
         String query = "SELECT a.*, " +
                       "COALESCE(p.nom_entreprise, 'Non disponible') as partenaire_nom, " +
+                      "COALESCE(u.email, '') as partenaire_email, " +
                       "COALESCE(p.responsable_telephone, 'Non disponible') as partenaire_telephone " +
                       "FROM activite a " +
                       "LEFT JOIN partenaire p ON a.partenaire_id = p.id " +
+                      "LEFT JOIN users u ON p.user_id = u.id " +
                       "WHERE a.date_activite >= CURDATE() " +
                       "ORDER BY a.date_activite";
         
@@ -171,6 +207,15 @@ public class ActiviteService implements icrud<Activite> {
         Activite activite = new Activite();
         activite.setId(rs.getInt("id"));
         activite.setNom(rs.getString("nom"));
+        
+        // Récupérer la description si elle existe
+        try {
+            activite.setDescription(rs.getString("description"));
+        } catch (SQLException e) {
+            // La colonne description n'existe pas encore
+            activite.setDescription("");
+        }
+        
         activite.setType(rs.getString("type"));
         activite.setLieu(rs.getString("lieu"));
         activite.setDateActivite(rs.getDate("date_activite").toLocalDate());

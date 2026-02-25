@@ -6,6 +6,7 @@ import com.pi.entities.Paiement;
 import com.pi.entity.ActiviteService;
 import com.pi.entity.ParticipationDemandeService;
 import com.pi.entity.PaiementService;
+import com.pi.utils.NotificationManager;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -76,13 +77,62 @@ public class InterfacePaiementController {
                 methodePaiementCombo.getValue()
             );
             paiement.setStatut("COMPLETE");
-            paiement.setReferenceTransaction("REF-" + UUID.randomUUID().toString().substring(0, 8));
+            String reference = "REF-" + UUID.randomUUID().toString().substring(0, 8);
+            paiement.setReferenceTransaction(reference);
             
             paiementService.ajouter(paiement);
             
             // Mettre à jour la demande
             demande.setPaiementEffectue(true);
             demandeService.modifier(demande);
+            
+            // ✅ Générer le reçu PDF
+            String pdfPath = com.pi.utils.PdfReceiptGenerator.genererRecuPaiement(
+                reference,
+                demande.getClientNom(),
+                demande.getClientEmail(),
+                activite.getNom(),
+                paiement.getMontant(),
+                methodePaiementCombo.getValue()
+            );
+            
+            // ✅ Créer une notification pour le CLIENT
+            NotificationManager.creerNotification(
+                demande.getClientId(),
+                "CLIENT",
+                "PAIEMENT",
+                "Paiement confirmé",
+                "Votre paiement de " + paiement.getMontant() + " TND pour l'activité '" + 
+                activite.getNom() + "' a été effectué avec succès. Référence: " + reference,
+                demande.getId()
+            );
+            
+            // ✅ Créer une notification pour le PARTENAIRE
+            NotificationManager.creerNotificationPaiement(
+                activite.getPartenaireId(),
+                demande,
+                activite,
+                paiement.getMontant()
+            );
+            
+            // ✅ Envoyer email avec PDF en pièce jointe
+            if (pdfPath != null) {
+                com.pi.utils.EmailService.envoyerEmailAvecPieceJointe(
+                    demande.getClientEmail(),
+                    "Confirmation de paiement - " + activite.getNom(),
+                    "Bonjour " + demande.getClientNom() + ",\n\n" +
+                    "Votre paiement a été effectué avec succès!\n\n" +
+                    "Détails du paiement:\n" +
+                    "- Référence: " + reference + "\n" +
+                    "- Activité: " + activite.getNom() + "\n" +
+                    "- Montant: " + paiement.getMontant() + " TND\n" +
+                    "- Méthode: " + methodePaiementCombo.getValue() + "\n\n" +
+                    "Vous trouverez votre reçu en pièce jointe.\n\n" +
+                    "Merci pour votre confiance!\n\n" +
+                    "L'équipe Nexora",
+                    pdfPath
+                );
+            }
             
             // Mettre à jour les places disponibles
             activiteService.updatePlacesDisponibles(
@@ -95,7 +145,7 @@ public class InterfacePaiementController {
             alert.setTitle("Paiement réussi");
             alert.setHeaderText("Votre paiement a été effectué avec succès !");
             alert.setContentText(
-                "Référence: " + paiement.getReferenceTransaction() + "\n" +
+                "Référence: " + reference + "\n" +
                 "Montant: " + activite.getPrix() + " TND\n" +
                 "Méthode: " + methodePaiementCombo.getValue() + "\n\n" +
                 "Vous recevrez une confirmation par email à:\n" +

@@ -849,6 +849,51 @@ TableView .table-cell {
     -fx-background-color: #2563EB;
 }
 
+.btn-danger {
+    -fx-background-color: #EF4444;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 6px;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #DC2626;
+}
+
+.btn-danger:pressed {
+    -fx-background-color: #B91C1C;
+}
+
+/* Styles pour les onglets de notifications */
+.tab-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #6B7280;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+    -fx-border-width: 0 0 2 0;
+    -fx-border-color: transparent;
+}
+
+.tab-button:hover {
+    -fx-text-fill: #3B82F6;
+}
+
+.tab-button-active {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3B82F6;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+    -fx-border-width: 0 0 2 0;
+    -fx-border-color: #3B82F6;
+}
+
 /* =====================================
    TABLE VIEW STYLES
 ===================================== */

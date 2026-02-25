@@ -87,7 +87,6 @@ public class Loginne {
 
             } else {
                 showError(emailL, emailErrorLabel, "❌ Email ou mot de passe incorrect");
-                showError(motp, motpErrorLabel, "❌ Email ou mot de passe incorrect");
             }
 
         } catch (Exception e) {

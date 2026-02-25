@@ -8,6 +8,7 @@ import com.pi.entity.ParticipationDemandeService;
 import com.pi.entity.PaiementService;
 import com.pi.entities.user;
 import com.pi.utils.SessionManager;
+import com.pi.utils.NotificationManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -17,6 +18,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -28,25 +32,33 @@ import java.util.List;
 import java.util.UUID;
 
 public class ActivitesClientController {
-    @FXML private ListView<Activite> activitesListView;
+    @FXML private VBox activitesContainer;
+    @FXML private ScrollPane listeView;
+    @FXML private ScrollPane detailsView;
     @FXML private Label nomLabel;
     @FXML private Label typeLabel;
     @FXML private Label lieuLabel;
     @FXML private Label dateLabel;
     @FXML private Label prixLabel;
     @FXML private Label placesLabel;
+    @FXML private Label descriptionLabel;
     @FXML private Label partenaireNomLabel;
     @FXML private Label partenaireEmailLabel;
     @FXML private Label partenaireTelLabel;
     @FXML private Label welcomeClientLabel;
+    @FXML private Label notificationBadge;
+    @FXML private Label countLabel;
     @FXML private ImageView imageView;
     @FXML private TextField nomClientField;
     @FXML private TextField emailClientField;
     @FXML private TextField telephoneClientField;
     @FXML private ComboBox<String> methodePaiementCombo;
     @FXML private Button participerBtn;
+    @FXML private Button annulerBtn;
     @FXML private Button payerBtn;
     @FXML private VBox detailsPane;
+    @FXML private VBox statutBox;
+    @FXML private Label statutLabel;
     
     // Champs de recherche
     @FXML private ComboBox<String> searchTypeCombo;
@@ -79,14 +91,22 @@ public class ActivitesClientController {
         activitesList = FXCollections.observableArrayList();
         activitesListeComplete = FXCollections.observableArrayList();
 
-        setupListView();
         setupMethodePaiement();
         setupSearchFields();
         loadActivites();
-        detailsPane.setVisible(false);
+        
+        // S'assurer que la vue détails est cachée au démarrage
+        detailsView.setVisible(false);
+        detailsView.setManaged(false);
         
         // Afficher le message de bienvenue avec le client connecté
         afficherBienvenue();
+        
+        // Charger les notifications
+        chargerNotifications();
+        
+        // Mettre à jour le compteur
+        updateCountLabel();
     }
     
     private void afficherBienvenue() {
@@ -95,97 +115,231 @@ public class ActivitesClientController {
             welcomeClientLabel.setText("Bienvenue, " + currentUser.getPrenom() + " " + currentUser.getName());
         }
     }
-
-    private void setupListView() {
-        activitesListView.setCellFactory(param -> new ListCell<Activite>() {
-            @Override
-            protected void updateItem(Activite item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("");
-                } else {
-                    setText(item.getNom() + " - " + item.getLieu() + " (" + item.getDateActivite() + ")");
-                    
-                    // Si places disponibles = 0, afficher en rouge
-                    if (item.getPlacesDisponibles() <= 0) {
-                        setStyle("-fx-background-color: #FFEBEE; -fx-text-fill: #C62828; -fx-font-weight: bold;");
-                        setText("🔴 COMPLET - " + item.getNom() + " - " + item.getLieu() + " (" + item.getDateActivite() + ")");
-                    } else if (item.getPlacesDisponibles() <= 3) {
-                        // Si moins de 3 places, afficher en orange (avertissement)
-                        setStyle("-fx-background-color: #FFF3E0; -fx-text-fill: #E65100;");
-                        setText("⚠️ " + item.getPlacesDisponibles() + " places - " + item.getNom() + " - " + item.getLieu() + " (" + item.getDateActivite() + ")");
-                    } else {
-                        setStyle("");
-                    }
-                }
+    
+    /**
+     * Charge et affiche le nombre de notifications non lues
+     */
+    private void chargerNotifications() {
+        user currentUser = SessionManager.getCurrentUser();
+        if (currentUser != null) {
+            int count = NotificationManager.getNombreNotificationsNonLues(
+                currentUser.getId(),
+                "CLIENT"
+            );
+            
+            if (count > 0) {
+                notificationBadge.setText(String.valueOf(count));
+                notificationBadge.setVisible(true);
+                notificationBadge.setManaged(true);
+            } else {
+                notificationBadge.setVisible(false);
+                notificationBadge.setManaged(false);
             }
-        });
-
-        activitesListView.getSelectionModel().selectedItemProperty().addListener(
-            (obs, oldSelection, newSelection) -> {
-                if (newSelection != null) {
-                    showDetails(newSelection);
-                }
-            }
-        );
+        }
     }
-
-    private void setupMethodePaiement() {
-        methodePaiementCombo.setItems(FXCollections.observableArrayList(
-            "Carte Bancaire", "Espèces", "Virement", "Mobile Payment"
-        ));
-        methodePaiementCombo.setValue("Carte Bancaire");
-    }
-
-    private void setupSearchFields() {
-        // Configuration des ComboBox de recherche
-        searchTypeCombo.setItems(FXCollections.observableArrayList(
-            "Tous les types", "Sport", "Culture", "Gastronomie", "Nature", "Aventure", "Détente"
-        ));
-        searchTypeCombo.setValue("Tous les types");
-        
-        searchLieuCombo.setItems(FXCollections.observableArrayList(
-            "Tous les lieux", "Tunis", "Zaghouan", "Jendouba", "Sousse", "Sfax", "Monastir", "Kairouan"
-        ));
-        searchLieuCombo.setValue("Tous les lieux");
-    }
-
-    private void loadActivites() {
+    
+    /**
+     * Ouvre la fenêtre des notifications
+     */
+    @FXML
+    private void ouvrirNotifications() {
         try {
-            activitesList.clear();
-            activitesListeComplete.clear();
-            // Utiliser la méthode avec infos partenaire pour les clients
-            List<Activite> activites = activiteService.getAllWithPartenaireInfo();
-            activitesListeComplete.addAll(activites);
-            activitesList.addAll(activites);
-            activitesListView.setItems(activitesList);
-        } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargement: " + e.getMessage());
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Notifications.fxml"));
+            Parent root = loader.load();
+            
+            NotificationsController controller = loader.getController();
+            controller.setUserType("CLIENT");
+            
+            Stage stage = new Stage();
+            stage.setTitle("Notifications");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.setOnHidden(e -> chargerNotifications()); // Recharger le badge à la fermeture
+            stage.show();
+            
+        } catch (IOException e) {
+            System.err.println("Erreur ouverture notifications: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
+    /**
+     * Met à jour le label du compteur d'activités
+     */
+    private void updateCountLabel() {
+        if (countLabel != null) {
+            int count = activitesList.size();
+            countLabel.setText("(" + count + " activité" + (count > 1 ? "s" : "") + ")");
+        }
+    }
+    
+    /**
+     * Crée une carte visuelle pour une activité (version liste)
+     */
+    private VBox createActiviteCard(Activite activite) {
+        VBox card = new VBox(15);
+        card.setMaxWidth(850);
+        card.setStyle(
+            "-fx-background-color: white; " +
+            "-fx-padding: 20; " +
+            "-fx-background-radius: 10; " +
+            "-fx-border-color: #E5E7EB; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 10; " +
+            "-fx-cursor: hand; " +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);"
+        );
+        
+        HBox mainContent = new HBox(20);
+        mainContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        
+        // Image miniature
+        ImageView miniImage = new ImageView();
+        miniImage.setFitWidth(150);
+        miniImage.setFitHeight(100);
+        miniImage.setPreserveRatio(true);
+        miniImage.setStyle("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 5, 0, 0, 1); -fx-background-radius: 8;");
+        
+        if (activite.getImages() != null && !activite.getImages().isEmpty()) {
+            try {
+                File file = new File(activite.getImages());
+                if (file.exists()) {
+                    Image image = new Image(file.toURI().toString());
+                    miniImage.setImage(image);
+                }
+            } catch (Exception e) {
+                System.out.println("Erreur chargement image: " + e.getMessage());
+            }
+        }
+        
+        // Informations de l'activité
+        VBox infoBox = new VBox(8);
+        HBox.setHgrow(infoBox, Priority.ALWAYS);
+        
+        // Nom de l'activité
+        Label nomLabel = new Label(activite.getNom());
+        nomLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1F2937;");
+        nomLabel.setWrapText(true);
+        
+        // Type et lieu
+        HBox detailsBox = new HBox(20);
+        Label typeLabel = new Label("📌 " + activite.getType());
+        typeLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
+        
+        Label lieuLabel = new Label("📍 " + activite.getLieu());
+        lieuLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
+        
+        Label dateLabel = new Label("📅 " + activite.getDateActivite());
+        dateLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
+        
+        detailsBox.getChildren().addAll(typeLabel, lieuLabel, dateLabel);
+        
+        // Prix et places
+        HBox bottomBox = new HBox(15);
+        bottomBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        
+        Label prixLabel = new Label(activite.getPrix() + " TND");
+        prixLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #10B981;");
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        Label placesLabel = new Label();
+        if (activite.getPlacesDisponibles() <= 0) {
+            placesLabel.setText("🔴 COMPLET");
+            placesLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #EF4444; -fx-background-color: #FEE2E2; -fx-padding: 5 10; -fx-background-radius: 5;");
+        } else if (activite.getPlacesDisponibles() <= 3) {
+            placesLabel.setText("⚠️ " + activite.getPlacesDisponibles() + " places");
+            placesLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F59E0B; -fx-background-color: #FEF3C7; -fx-padding: 5 10; -fx-background-radius: 5;");
+        } else {
+            placesLabel.setText("✅ " + activite.getPlacesDisponibles() + " places");
+            placesLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #10B981; -fx-background-color: #D1FAE5; -fx-padding: 5 10; -fx-background-radius: 5;");
+        }
+        
+        bottomBox.getChildren().addAll(prixLabel, spacer, placesLabel);
+        
+        infoBox.getChildren().addAll(nomLabel, detailsBox, bottomBox);
+        
+        mainContent.getChildren().addAll(miniImage, infoBox);
+        card.getChildren().add(mainContent);
+        
+        // Effet hover
+        card.setOnMouseEntered(e -> {
+            card.setStyle(card.getStyle() + "-fx-border-color: #3B82F6; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.3), 12, 0, 0, 3);");
+        });
+        
+        card.setOnMouseExited(e -> {
+            card.setStyle(
+                "-fx-background-color: white; " +
+                "-fx-padding: 20; " +
+                "-fx-background-radius: 10; " +
+                "-fx-border-color: #E5E7EB; " +
+                "-fx-border-width: 2; " +
+                "-fx-border-radius: 10; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);"
+            );
+        });
+        
+        // Clic pour afficher les détails
+        card.setOnMouseClicked(e -> showDetails(activite));
+        
+        return card;
+    }
+    
+    /**
+     * Affiche toutes les activités sous forme de cartes en liste verticale
+     */
+    private void displayActivitesCards() {
+        activitesContainer.getChildren().clear();
+        
+        for (Activite activite : activitesList) {
+            VBox card = createActiviteCard(activite);
+            activitesContainer.getChildren().add(card);
+        }
+        
+        updateCountLabel();
+    }
+    
+    /**
+     * Affiche la vue des détails et cache la liste
+     */
     private void showDetails(Activite activite) {
+        System.out.println("🔍 showDetails appelé pour: " + activite.getNom());
         selectedActivite = activite;
-        detailsPane.setVisible(true);
+        
+        // Basculer les vues
+        listeView.setVisible(false);
+        listeView.setManaged(false);
+        detailsView.setVisible(true);
+        detailsView.setManaged(true);
+        
+        System.out.println("✅ Vues basculées - detailsView visible: " + detailsView.isVisible());
         
         nomLabel.setText(activite.getNom());
-        typeLabel.setText("Type: " + activite.getType());
-        lieuLabel.setText("Lieu: " + activite.getLieu());
-        dateLabel.setText("Date: " + activite.getDateActivite());
-        prixLabel.setText("Prix: " + activite.getPrix() + " TND");
+        typeLabel.setText(activite.getType());
+        lieuLabel.setText(activite.getLieu());
+        dateLabel.setText(activite.getDateActivite().toString());
+        prixLabel.setText(activite.getPrix() + " TND");
+        
+        // Afficher la description
+        if (descriptionLabel != null) {
+            if (activite.getDescription() != null && !activite.getDescription().trim().isEmpty()) {
+                descriptionLabel.setText(activite.getDescription());
+            } else {
+                descriptionLabel.setText("Aucune description disponible.");
+            }
+        }
         
         // Afficher les places disponibles avec couleur selon disponibilité
         if (activite.getPlacesDisponibles() <= 0) {
-            placesLabel.setText("Places disponibles: 0 - COMPLET");
-            placesLabel.setStyle("-fx-text-fill: #C62828; -fx-font-weight: bold; -fx-font-size: 14px;");
+            placesLabel.setText("🔴 COMPLET - 0 places");
+            placesLabel.setStyle("-fx-text-fill: #EF4444; -fx-font-weight: bold; -fx-font-size: 14px;");
         } else if (activite.getPlacesDisponibles() <= 3) {
-            placesLabel.setText("Places disponibles: " + activite.getPlacesDisponibles() + " - Dépêchez-vous!");
-            placesLabel.setStyle("-fx-text-fill: #E65100; -fx-font-weight: bold;");
+            placesLabel.setText("⚠️ " + activite.getPlacesDisponibles() + " places - Dépêchez-vous!");
+            placesLabel.setStyle("-fx-text-fill: #F59E0B; -fx-font-weight: bold;");
         } else {
-            placesLabel.setText("Places disponibles: " + activite.getPlacesDisponibles());
-            placesLabel.setStyle("-fx-text-fill: #2E7D32; -fx-font-weight: bold;");
+            placesLabel.setText("✅ " + activite.getPlacesDisponibles() + " places disponibles");
+            placesLabel.setStyle("-fx-text-fill: #10B981; -fx-font-weight: bold;");
         }
         
         // Afficher les informations du partenaire (récupérées depuis la base)
@@ -224,6 +378,120 @@ public class ActivitesClientController {
         // Vérifier automatiquement le statut de la demande
         checkDemandeStatus();
     }
+    
+    /**
+     * Retourne à la vue liste et cache les détails
+     */
+    @FXML
+    private void retourListe() {
+        detailsView.setVisible(false);
+        detailsView.setManaged(false);
+        listeView.setVisible(true);
+        listeView.setManaged(true);
+    }
+    
+    private void setupMethodePaiement() {
+        methodePaiementCombo.setItems(FXCollections.observableArrayList(
+            "Carte Bancaire", "Espèces", "Virement", "Mobile Payment"
+        ));
+        methodePaiementCombo.setValue("Carte Bancaire");
+    }
+
+    private void setupSearchFields() {
+        // Charger les types et lieux dynamiquement depuis la base de données
+        loadTypesFromDatabase();
+        loadLieuxFromDatabase();
+    }
+    
+    /**
+     * Charge tous les types uniques depuis la base de données
+     */
+    private void loadTypesFromDatabase() {
+        try {
+            List<Activite> activites = activiteService.afficher();
+            
+            // Extraire tous les types uniques
+            java.util.Set<String> typesUniques = new java.util.TreeSet<>(); // TreeSet pour tri alphabétique
+            for (Activite activite : activites) {
+                if (activite.getType() != null && !activite.getType().trim().isEmpty()) {
+                    typesUniques.add(activite.getType());
+                }
+            }
+            
+            // Créer la liste avec "Tous les types" en premier
+            ObservableList<String> typesList = FXCollections.observableArrayList();
+            typesList.add("Tous les types");
+            typesList.addAll(typesUniques);
+            
+            searchTypeCombo.setItems(typesList);
+            searchTypeCombo.setValue("Tous les types");
+            
+            System.out.println("✅ " + typesUniques.size() + " types d'activités chargés depuis la base de données");
+            
+        } catch (SQLException e) {
+            System.err.println("❌ Erreur lors du chargement des types: " + e.getMessage());
+            // En cas d'erreur, utiliser une liste par défaut
+            searchTypeCombo.setItems(FXCollections.observableArrayList(
+                "Tous les types", "Sport", "Culture", "Gastronomie", "Nature", "Aventure", "Détente"
+            ));
+            searchTypeCombo.setValue("Tous les types");
+        }
+    }
+    
+    /**
+     * Charge tous les lieux uniques depuis la base de données
+     */
+    private void loadLieuxFromDatabase() {
+        // Liste complète des 24 gouvernorats de Tunisie
+        ObservableList<String> lieuxList = FXCollections.observableArrayList(
+            "Tous les lieux",
+            "Ariana",
+            "Béja",
+            "Ben Arous",
+            "Bizerte",
+            "Gabès",
+            "Gafsa",
+            "Jendouba",
+            "Kairouan",
+            "Kasserine",
+            "Kébili",
+            "Le Kef",
+            "Mahdia",
+            "La Manouba",
+            "Médenine",
+            "Monastir",
+            "Nabeul",
+            "Sfax",
+            "Sidi Bouzid",
+            "Siliana",
+            "Sousse",
+            "Tataouine",
+            "Tozeur",
+            "Tunis",
+            "Zaghouan"
+        );
+        
+        searchLieuCombo.setItems(lieuxList);
+        searchLieuCombo.setValue("Tous les lieux");
+        
+        System.out.println("✅ 24 gouvernorats de Tunisie chargés dans le filtre");
+    }
+
+    private void loadActivites() {
+        try {
+            activitesList.clear();
+            activitesListeComplete.clear();
+            // Utiliser la méthode avec infos partenaire pour les clients
+            List<Activite> activites = activiteService.getAllWithPartenaireInfo();
+            activitesListeComplete.addAll(activites);
+            activitesList.addAll(activites);
+            displayActivitesCards();
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargement: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     
     // Nouvelle méthode pour pré-remplir les informations du client
     private void remplirInfosClient() {
@@ -270,11 +538,15 @@ public class ActivitesClientController {
                 // Pas de demande
                 if (activiteComplete) {
                     participerBtn.setDisable(true);
+                    annulerBtn.setVisible(false);
+                    annulerBtn.setManaged(false);
                     payerBtn.setDisable(true);
                     participerBtn.setText("🔴 COMPLET");
                     participerBtn.setStyle("-fx-background-color: #C62828; -fx-text-fill: white;");
                 } else {
                     participerBtn.setDisable(false);
+                    annulerBtn.setVisible(false);
+                    annulerBtn.setManaged(false);
                     payerBtn.setDisable(true);
                     participerBtn.setText("Envoyer Demande");
                     participerBtn.setStyle("");
@@ -283,12 +555,17 @@ public class ActivitesClientController {
                 switch (demande.getStatut()) {
                     case "EN_ATTENTE":
                         participerBtn.setDisable(true);
+                        annulerBtn.setVisible(true);
+                        annulerBtn.setManaged(true);
+                        annulerBtn.setDisable(false);
                         payerBtn.setDisable(true);
                         participerBtn.setText("⏳ En attente");
                         participerBtn.setStyle("");
                         break;
                         
                     case "ACCEPTEE":
+                        annulerBtn.setVisible(false);
+                        annulerBtn.setManaged(false);
                         if (demande.isPaiementEffectue()) {
                             participerBtn.setDisable(true);
                             payerBtn.setDisable(true);
@@ -303,6 +580,8 @@ public class ActivitesClientController {
                         break;
                         
                     case "REFUSEE":
+                        annulerBtn.setVisible(false);
+                        annulerBtn.setManaged(false);
                         if (activiteComplete) {
                             participerBtn.setDisable(true);
                             participerBtn.setText("🔴 COMPLET");
@@ -353,6 +632,23 @@ public class ActivitesClientController {
             // Cacher les erreurs après succès
             hideAllErrors();
             
+            // ✅ Créer une notification pour le partenaire
+            int partenaireId = selectedActivite.getPartenaireId();
+            System.out.println("🔍 DEBUG: partenaireId = " + partenaireId + " pour l'activité: " + selectedActivite.getNom());
+            
+            if (partenaireId > 0) {
+                NotificationManager.creerNotificationNouvelleDemande(
+                    partenaireId,
+                    demande,
+                    selectedActivite
+                );
+            } else {
+                System.err.println("❌ ERREUR: partenaireId est 0 ou invalide! Impossible de créer la notification.");
+            }
+            
+            // Envoyer un email au partenaire pour le notifier de la nouvelle demande
+            envoyerEmailNouvelleDemandeAuPartenaire(demande, selectedActivite);
+            
             showAlert(Alert.AlertType.INFORMATION, "Succès", 
                 "Demande envoyée avec succès!\n\n" +
                 "Votre demande est en attente d'acceptation par le partenaire.\n" +
@@ -366,6 +662,165 @@ public class ActivitesClientController {
         } catch (SQLException e) {
             showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors de l'envoi: " + e.getMessage());
         }
+    }
+    
+    @FXML
+    private void annulerDemande() {
+        if (selectedActivite == null) {
+            showAlert(Alert.AlertType.WARNING, "Attention", "Veuillez sélectionner une activité");
+            return;
+        }
+
+        try {
+            // Récupérer la demande en attente du client pour cette activité
+            var demandes = demandeService.getByClient(clientId);
+            ParticipationDemande demande = null;
+            
+            for (ParticipationDemande d : demandes) {
+                if (d.getActiviteId() == selectedActivite.getId()) {
+                    demande = d;
+                    break;
+                }
+            }
+
+            if (demande == null) {
+                showAlert(Alert.AlertType.WARNING, "Attention", "Aucune demande trouvée pour cette activité");
+                return;
+            }
+
+            // Vérifier que la demande est en attente
+            if (!demande.getStatut().equals("EN_ATTENTE")) {
+                String message = "";
+                if (demande.getStatut().equals("ACCEPTEE")) {
+                    message = "Votre demande a déjà été acceptée par le partenaire.\n" +
+                             "Vous ne pouvez plus l'annuler.\n\n" +
+                             "Si vous ne souhaitez plus participer, veuillez contacter le partenaire directement.";
+                } else if (demande.getStatut().equals("REFUSEE")) {
+                    message = "Votre demande a déjà été refusée.\n" +
+                             "Vous pouvez envoyer une nouvelle demande si vous le souhaitez.";
+                }
+                showAlert(Alert.AlertType.WARNING, "Impossible d'annuler", message);
+                return;
+            }
+
+            // Créer des variables finales pour les utiliser dans la lambda
+            final ParticipationDemande demandeFinal = demande;
+            final Activite activiteFinal = selectedActivite;
+            
+            // Demander confirmation
+            Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmAlert.setTitle("Confirmer l'annulation");
+            confirmAlert.setHeaderText("Annuler votre demande de participation");
+            confirmAlert.setContentText(
+                "Êtes-vous sûr de vouloir annuler votre demande pour l'activité:\n\n" +
+                "• " + activiteFinal.getNom() + "\n" +
+                "• " + activiteFinal.getLieu() + "\n" +
+                "• " + activiteFinal.getDateActivite() + "\n\n" +
+                "Cette action est irréversible."
+            );
+
+            confirmAlert.showAndWait().ifPresent(response -> {
+                if (response == ButtonType.OK) {
+                    try {
+                        // ✅ Créer une notification pour le partenaire AVANT suppression
+                        NotificationManager.creerNotificationAnnulation(
+                            activiteFinal.getPartenaireId(),
+                            demandeFinal,
+                            activiteFinal
+                        );
+                        
+                        // Supprimer la demande de la base de données
+                        demandeService.supprimer(demandeFinal.getId());
+                        
+                        showAlert(Alert.AlertType.INFORMATION, "Succès", 
+                            "Votre demande a été annulée avec succès.\n\n" +
+                            "Vous pouvez envoyer une nouvelle demande à tout moment.");
+                        
+                        // Réinitialiser l'interface
+                        annulerBtn.setVisible(false);
+                        annulerBtn.setManaged(false);
+                        participerBtn.setDisable(false);
+                        participerBtn.setText("Envoyer Demande");
+                        participerBtn.setStyle("");
+                        payerBtn.setDisable(true);
+                        
+                        // Recharger les activités pour mettre à jour l'affichage
+                        loadActivites();
+                        
+                    } catch (SQLException e) {
+                        showAlert(Alert.AlertType.ERROR, "Erreur", 
+                            "Erreur lors de l'annulation: " + e.getMessage());
+                        e.printStackTrace();
+                    }
+                }
+            });
+
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", 
+                "Erreur lors de la vérification de la demande: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Envoie un email au partenaire pour le notifier d'une nouvelle demande
+     */
+    private void envoyerEmailNouvelleDemandeAuPartenaire(ParticipationDemande demande, Activite activite) {
+        new Thread(() -> {
+            try {
+                String partenaireEmail = activite.getPartenaireEmail();
+                System.out.println("📧 Envoi de l'email au partenaire: " + partenaireEmail);
+                
+                // Vérifier que l'email du partenaire n'est pas null ou vide
+                if (partenaireEmail == null || partenaireEmail.trim().isEmpty() || partenaireEmail.equals("null")) {
+                    System.err.println("❌ Email du partenaire non disponible, impossible d'envoyer la notification");
+                    return;
+                }
+                
+                String subject = "🔔 Nouvelle demande de participation - " + activite.getNom();
+                
+                // Essayer d'envoyer en HTML d'abord
+                String htmlBody = com.pi.utils.EmailService.createNewDemandeEmailHtmlForPartenaire(
+                    activite.getPartenaireNom(),
+                    demande.getClientNom(),
+                    demande.getClientEmail(),
+                    demande.getClientTelephone(),
+                    activite.getNom(),
+                    activite.getLieu(),
+                    activite.getDateActivite().toString()
+                );
+                
+                boolean sent = com.pi.utils.EmailService.sendHtmlEmail(
+                    partenaireEmail,
+                    subject,
+                    htmlBody
+                );
+                
+                if (!sent) {
+                    // Si l'envoi HTML échoue, essayer en texte simple
+                    String textBody = com.pi.utils.EmailService.createNewDemandeEmailForPartenaire(
+                        activite.getPartenaireNom(),
+                        demande.getClientNom(),
+                        demande.getClientEmail(),
+                        demande.getClientTelephone(),
+                        activite.getNom(),
+                        activite.getLieu(),
+                        activite.getDateActivite().toString()
+                    );
+                    
+                    com.pi.utils.EmailService.sendEmail(
+                        partenaireEmail,
+                        subject,
+                        textBody
+                    );
+                }
+                
+                System.out.println("✅ Email envoyé au partenaire avec succès");
+            } catch (Exception e) {
+                System.err.println("❌ Erreur lors de l'envoi de l'email au partenaire: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }).start();
     }
 
     @FXML
@@ -687,8 +1142,7 @@ public class ActivitesClientController {
             
             // Filtrer par date
             if (dateRecherche != null) {
-                LocalDate dateActivite = activite.getDateActivite();
-                if (dateActivite == null || !dateActivite.equals(dateRecherche)) {
+                if (activite.getDateActivite() == null || !activite.getDateActivite().equals(dateRecherche)) {
                     correspond = false;
                 }
             }
@@ -701,6 +1155,7 @@ public class ActivitesClientController {
         // Mettre à jour la liste affichée
         activitesList.clear();
         activitesList.addAll(activitesFiltrees);
+        displayActivitesCards();
         
         // Afficher un message si aucun résultat
         if (activitesFiltrees.isEmpty()) {
@@ -717,6 +1172,9 @@ public class ActivitesClientController {
         searchDatePicker.setValue(null);
         
         // Réafficher toutes les activités
+        activitesList.clear();
+        activitesList.addAll(activitesListeComplete);
+        displayActivitesCards();
         activitesList.clear();
         activitesList.addAll(activitesListeComplete);
     }

@@ -5,14 +5,19 @@ import com.pi.entities.ParticipationDemande;
 import com.pi.entity.ActiviteService;
 import com.pi.entity.ParticipationDemandeService;
 import com.pi.utils.SessionManager;
+import com.pi.utils.NotificationManager;
+import com.pi.utils.HuggingFaceService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -20,6 +25,7 @@ import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class GestionActivitesPartenaireController {
@@ -36,6 +42,17 @@ public class GestionActivitesPartenaireController {
     @FXML private Button modifierBtn;
     @FXML private Button supprimerBtn;
     
+    // Nouveaux champs pour l'interface améliorée
+    @FXML private ComboBox<String> filtreTypeCombo;
+    @FXML private ComboBox<String> filtreLieuCombo;
+    @FXML private DatePicker filtreDatePicker;
+    @FXML private VBox formulairePane;
+    @FXML private TextArea descriptionArea;
+    @FXML private Button toggleFormulaireBtn;
+    @FXML private Button genererDescriptionBtn;
+    @FXML private Button enregistrerBtn;
+    @FXML private Label countLabel;
+    
     // Champ de recherche
     @FXML private TextField searchField;
     
@@ -46,6 +63,7 @@ public class GestionActivitesPartenaireController {
     @FXML private Label dateErrorLabel;
     @FXML private Label prixErrorLabel;
     @FXML private Label placesErrorLabel;
+    @FXML private Label notificationBadge;
     
     @FXML private TableView<Activite> activitesTable;
     @FXML private TableColumn<Activite, String> nomCol;
@@ -55,6 +73,7 @@ public class GestionActivitesPartenaireController {
     @FXML private TableColumn<Activite, Double> prixCol;
     @FXML private TableColumn<Activite, Integer> placesCol;
     @FXML private TableColumn<Activite, String> partenaireCol;
+    @FXML private TableColumn<Activite, Void> actionsCol;
 
     private ActiviteService activiteService;
     private ParticipationDemandeService demandeService;
@@ -79,6 +98,89 @@ public class GestionActivitesPartenaireController {
         setupTable();
         loadActivites();
         setupEventHandlers();
+        setupFiltres();
+        
+        // Charger les notifications
+        chargerNotifications();
+        
+        // Mettre à jour le compteur
+        updateCountLabel();
+    }
+    
+    /**
+     * Configure les ComboBox de filtres
+     */
+    private void setupFiltres() {
+        if (filtreTypeCombo != null) {
+            filtreTypeCombo.setItems(FXCollections.observableArrayList(
+                "Sport", "Culture", "Aventure", "Gastronomie", "Détente", "Éducatif", "Autre"
+            ));
+        }
+        
+        if (filtreLieuCombo != null) {
+            filtreLieuCombo.setItems(FXCollections.observableArrayList(
+                "Tunis", "Ariana", "Ben Arous", "Manouba", "Nabeul", "Zaghouan",
+                "Bizerte", "Béja", "Jendouba", "Kef", "Siliana", "Sousse",
+                "Monastir", "Mahdia", "Sfax", "Kairouan", "Kasserine", "Sidi Bouzid",
+                "Gabès", "Médenine", "Tataouine", "Gafsa", "Tozeur", "Kébili"
+            ));
+        }
+    }
+    
+    /**
+     * Met à jour le label du compteur d'activités
+     */
+    private void updateCountLabel() {
+        if (countLabel != null) {
+            int count = activitesList.size();
+            countLabel.setText("(" + count + " activité" + (count > 1 ? "s" : "") + ")");
+        }
+    }
+    
+    /**
+     * Charge et affiche le nombre de notifications non lues
+     */
+    private void chargerNotifications() {
+        com.pi.entities.user currentUser = SessionManager.getCurrentUser();
+        if (currentUser != null) {
+            int count = NotificationManager.getNombreNotificationsNonLues(
+                currentUser.getId(),
+                "PARTENAIRE"
+            );
+            
+            if (count > 0) {
+                notificationBadge.setText(String.valueOf(count));
+                notificationBadge.setVisible(true);
+                notificationBadge.setManaged(true);
+            } else {
+                notificationBadge.setVisible(false);
+                notificationBadge.setManaged(false);
+            }
+        }
+    }
+    
+    /**
+     * Ouvre la fenêtre des notifications
+     */
+    @FXML
+    private void ouvrirNotifications() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Notifications.fxml"));
+            Parent root = loader.load();
+            
+            NotificationsController controller = loader.getController();
+            controller.setUserType("PARTENAIRE");
+            
+            Stage stage = new Stage();
+            stage.setTitle("Notifications");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.setOnHidden(e -> chargerNotifications()); // Recharger le badge à la fermeture
+            stage.show();
+            
+        } catch (IOException e) {
+            System.err.println("Erreur ouverture notifications: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void setupComboBoxes() {
@@ -116,14 +218,50 @@ public class GestionActivitesPartenaireController {
         placesCol.setCellValueFactory(new PropertyValueFactory<>("placesDisponibles"));
         partenaireCol.setCellValueFactory(new PropertyValueFactory<>("partenaireNom"));
         
+        // Colonne Actions avec boutons
+        actionsCol.setCellFactory(param -> new TableCell<>() {
+            private final Button modifierBtn = new Button("✏️ Modifier");
+            private final Button supprimerBtn = new Button("🗑️ Supprimer");
+            private final HBox actionBox = new HBox(10, modifierBtn, supprimerBtn);
+            
+            {
+                // Style des boutons
+                modifierBtn.setStyle("-fx-background-color: #3B82F6; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 5 15; -fx-cursor: hand; -fx-font-size: 12px;");
+                supprimerBtn.setStyle("-fx-background-color: #EF4444; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 5 15; -fx-cursor: hand; -fx-font-size: 12px;");
+                
+                actionBox.setAlignment(javafx.geometry.Pos.CENTER);
+                
+                // Actions des boutons
+                modifierBtn.setOnAction(event -> {
+                    Activite activite = getTableView().getItems().get(getIndex());
+                    fillFields(activite);
+                });
+                
+                supprimerBtn.setOnAction(event -> {
+                    Activite activite = getTableView().getItems().get(getIndex());
+                    getTableView().getSelectionModel().select(activite);
+                    supprimerActivite();
+                });
+            }
+            
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(actionBox);
+                }
+            }
+        });
+        
         activitesTable.setItems(activitesList);
     }
 
     private void setupEventHandlers() {
-        selectImageBtn.setOnAction(e -> selectImage());
-        ajouterBtn.setOnAction(e -> ajouterActivite());
-        modifierBtn.setOnAction(e -> modifierActivite());
-        supprimerBtn.setOnAction(e -> supprimerActivite());
+        if (selectImageBtn != null) {
+            selectImageBtn.setOnAction(e -> selectImage());
+        }
         
         activitesTable.getSelectionModel().selectedItemProperty().addListener(
             (obs, oldSelection, newSelection) -> {
@@ -134,6 +272,7 @@ public class GestionActivitesPartenaireController {
         );
     }
 
+    @FXML
     private void selectImage() {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Sélectionner une image");
@@ -271,6 +410,7 @@ public class GestionActivitesPartenaireController {
             activitesListeComplete.addAll(activites);
             activitesList.addAll(activites);
             System.out.println("✅ " + activitesList.size() + " activité(s) chargée(s)");
+            updateCountLabel();
         } catch (SQLException e) {
             showError(nomField, nomErrorLabel, "❌ Erreur lors du chargement: " + e.getMessage());
             e.printStackTrace();
@@ -300,6 +440,16 @@ public class GestionActivitesPartenaireController {
         prixField.setText(String.valueOf(activite.getPrix()));
         nombrePlacesField.setText(String.valueOf(activite.getNombrePlaces()));
         imagesField.setText(activite.getImages());
+        
+        // Remplir la description si elle existe
+        if (descriptionArea != null && activite.getDescription() != null) {
+            descriptionArea.setText(activite.getDescription());
+        }
+        
+        // Afficher le formulaire en mode modification
+        if (formulairePane != null && !formulairePane.isVisible()) {
+            toggleFormulaire();
+        }
     }
 
     private void clearFields() {
@@ -313,6 +463,9 @@ public class GestionActivitesPartenaireController {
         prixField.clear();
         nombrePlacesField.clear();
         imagesField.clear();
+        if (descriptionArea != null) {
+            descriptionArea.clear();
+        }
         activitesTable.getSelectionModel().clearSelection();
     }
 
@@ -490,5 +643,213 @@ public class GestionActivitesPartenaireController {
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+    
+    /**
+     * Affiche/cache le formulaire d'ajout
+     */
+    @FXML
+    private void toggleFormulaire() {
+        if (formulairePane != null) {
+            boolean isVisible = formulairePane.isVisible();
+            formulairePane.setVisible(!isVisible);
+            formulairePane.setManaged(!isVisible);
+            
+            if (!isVisible) {
+                clearFields();
+                toggleFormulaireBtn.setText("❌ Fermer");
+            } else {
+                toggleFormulaireBtn.setText("➕ Ajouter");
+            }
+        }
+    }
+    
+    /**
+     * Applique les filtres sur les activités
+     */
+    @FXML
+    private void appliquerFiltres() {
+        ObservableList<Activite> activitesFiltrees = FXCollections.observableArrayList();
+        
+        String typeFiltre = filtreTypeCombo != null ? filtreTypeCombo.getValue() : null;
+        String lieuFiltre = filtreLieuCombo != null ? filtreLieuCombo.getValue() : null;
+        LocalDate dateFiltre = filtreDatePicker != null ? filtreDatePicker.getValue() : null;
+        
+        for (Activite activite : activitesListeComplete) {
+            boolean match = true;
+            
+            if (typeFiltre != null && !typeFiltre.isEmpty()) {
+                match = match && activite.getType().equalsIgnoreCase(typeFiltre);
+            }
+            
+            if (lieuFiltre != null && !lieuFiltre.isEmpty()) {
+                match = match && activite.getLieu().equalsIgnoreCase(lieuFiltre);
+            }
+            
+            if (dateFiltre != null) {
+                match = match && activite.getDateActivite().equals(dateFiltre);
+            }
+            
+            if (match) {
+                activitesFiltrees.add(activite);
+            }
+        }
+        
+        activitesList.clear();
+        activitesList.addAll(activitesFiltrees);
+        updateCountLabel();
+    }
+    
+    /**
+     * Réinitialise tous les filtres
+     */
+    @FXML
+    private void reinitialiserFiltres() {
+        if (filtreTypeCombo != null) filtreTypeCombo.setValue(null);
+        if (filtreLieuCombo != null) filtreLieuCombo.setValue(null);
+        if (filtreDatePicker != null) filtreDatePicker.setValue(null);
+        
+        activitesList.clear();
+        activitesList.addAll(activitesListeComplete);
+        updateCountLabel();
+    }
+    
+    /**
+     * Génère une description avec HuggingFace
+     */
+    @FXML
+    private void genererDescription() {
+        if (descriptionArea == null) return;
+        
+        // Vérifier que les champs nécessaires sont remplis
+        if (nomField.getText().isEmpty() || typeCombo.getValue() == null || lieuCombo.getValue() == null) {
+            showAlert(Alert.AlertType.WARNING, "Champs manquants", 
+                     "Veuillez remplir au moins le nom, le type et le lieu pour générer une description.");
+            return;
+        }
+        
+        try {
+            genererDescriptionBtn.setDisable(true);
+            genererDescriptionBtn.setText("⏳ Génération...");
+            
+            String nom = nomField.getText();
+            String type = "Autre".equals(typeCombo.getValue()) ? autreTypeField.getText() : typeCombo.getValue();
+            String lieu = lieuCombo.getValue();
+            String date = dateActivitePicker.getValue() != null ? 
+                         dateActivitePicker.getValue().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : 
+                         "date à définir";
+            
+            String description = HuggingFaceService.generateActivityDescription(nom, type, lieu, date);
+            
+            descriptionArea.setText(description);
+            
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", 
+                     "Impossible de générer la description: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            genererDescriptionBtn.setDisable(false);
+            genererDescriptionBtn.setText("✨ Générer avec IA");
+        }
+    }
+    
+    /**
+     * Enregistre l'activité (ajouter ou modifier)
+     */
+    @FXML
+    private void enregistrerActivite() {
+        Activite selected = activitesTable.getSelectionModel().getSelectedItem();
+        
+        if (selected == null) {
+            // Mode ajout
+            ajouterActiviteAvecDescription();
+        } else {
+            // Mode modification
+            modifierActiviteAvecDescription();
+        }
+    }
+    
+    /**
+     * Ajoute une activité avec description
+     */
+    private void ajouterActiviteAvecDescription() {
+        if (!validateFields()) return;
+
+        try {
+            String typeAEnregistrer;
+            if ("Autre".equals(typeCombo.getValue())) {
+                typeAEnregistrer = autreTypeField.getText().trim();
+            } else {
+                typeAEnregistrer = typeCombo.getValue();
+            }
+            
+            Activite activite = new Activite(
+                nomField.getText(),
+                typeAEnregistrer,
+                lieuCombo.getValue(),
+                dateActivitePicker.getValue(),
+                imagesField.getText(),
+                Double.parseDouble(prixField.getText()),
+                Integer.parseInt(nombrePlacesField.getText()),
+                partenaireId
+            );
+            
+            // Ajouter la description si elle existe
+            if (descriptionArea != null && !descriptionArea.getText().trim().isEmpty()) {
+                activite.setDescription(descriptionArea.getText().trim());
+            }
+            
+            activiteService.ajouter(activite);
+            loadActivites();
+            clearFields();
+            toggleFormulaire();
+            
+            showAlert(Alert.AlertType.INFORMATION, "Succès", "Activité ajoutée avec succès!");
+            
+        } catch (SQLException e) {
+            showError(nomField, nomErrorLabel, "❌ Erreur lors de l'ajout: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Modifie une activité avec description
+     */
+    private void modifierActiviteAvecDescription() {
+        Activite selected = activitesTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        if (!validateFields()) return;
+
+        try {
+            String typeAEnregistrer;
+            if ("Autre".equals(typeCombo.getValue())) {
+                typeAEnregistrer = autreTypeField.getText().trim();
+            } else {
+                typeAEnregistrer = typeCombo.getValue();
+            }
+            
+            selected.setNom(nomField.getText());
+            selected.setType(typeAEnregistrer);
+            selected.setLieu(lieuCombo.getValue());
+            selected.setDateActivite(dateActivitePicker.getValue());
+            selected.setImages(imagesField.getText());
+            selected.setPrix(Double.parseDouble(prixField.getText()));
+            selected.setNombrePlaces(Integer.parseInt(nombrePlacesField.getText()));
+            
+            // Mettre à jour la description
+            if (descriptionArea != null) {
+                selected.setDescription(descriptionArea.getText().trim());
+            }
+            
+            activiteService.modifier(selected);
+            loadActivites();
+            clearFields();
+            toggleFormulaire();
+            
+            showAlert(Alert.AlertType.INFORMATION, "Succès", "Activité modifiée avec succès!");
+            
+        } catch (SQLException e) {
+            showError(nomField, nomErrorLabel, "❌ Erreur lors de la modification: " + e.getMessage());
+        }
     }
 }
