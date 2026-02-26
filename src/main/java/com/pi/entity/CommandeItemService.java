@@ -17,16 +17,15 @@ public class CommandeItemService implements icruda<CommandeItem> {
     // 1. AJOUTER
     @Override
     public void ajouter(CommandeItem item) throws SQLException {
-        String sql = "INSERT INTO commande_item (commande_id, produit_id, produit_nom, quantite, prix_unitaire, sous_total) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO commande_item (commande_id, produit_nom, quantite, prix_unitaire, sous_total) " +
+                "VALUES (?, ?, ?, ?, ?)";
 
         PreparedStatement st = con.prepareStatement(sql);
         st.setInt(1, item.getCommandeId());
-        st.setInt(2, item.getProduitId());
-        st.setString(3, item.getProduitNom());
-        st.setInt(4, item.getQuantite());
-        st.setDouble(5, item.getPrixUnitaire());
-        st.setDouble(6, item.getSousTotal());
+        st.setString(2, item.getProduitNom());
+        st.setInt(3, item.getQuantite());
+        st.setDouble(4, item.getPrixUnitaire());
+        st.setDouble(5, item.getSousTotal());
 
         st.executeUpdate();
         System.out.println("✅ Item ajouté: " + item.getProduitNom());
@@ -60,7 +59,6 @@ public class CommandeItemService implements icruda<CommandeItem> {
             CommandeItem item = new CommandeItem();
             item.setId(rs.getInt("id"));
             item.setCommandeId(rs.getInt("commande_id"));
-            item.setProduitId(rs.getInt("produit_id"));
             item.setProduitNom(rs.getString("produit_nom"));
             item.setQuantite(rs.getInt("quantite"));
             item.setPrixUnitaire(rs.getDouble("prix_unitaire"));
@@ -84,7 +82,6 @@ public class CommandeItemService implements icruda<CommandeItem> {
             CommandeItem item = new CommandeItem();
             item.setId(rs.getInt("id"));
             item.setCommandeId(rs.getInt("commande_id"));
-            item.setProduitId(rs.getInt("produit_id"));
             item.setProduitNom(rs.getString("produit_nom"));
             item.setQuantite(rs.getInt("quantite"));
             item.setPrixUnitaire(rs.getDouble("prix_unitaire"));

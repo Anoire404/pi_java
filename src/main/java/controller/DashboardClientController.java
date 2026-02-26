@@ -26,7 +26,50 @@ public class DashboardClientController {
     public void setUser(user user) {
         this.currentUser = user;
         welcomeLabel.setText("Bienvenue, " + user.getPrenom() + " " + user.getName());
-        showCatalogue();  // ✅ Affiche le catalogue automatiquement
+        showWelcomeMessage();
+    }
+
+    private void showWelcomeMessage() {
+        try {
+            // Créer une vue de bienvenue simple
+            javafx.scene.layout.VBox welcomeBox = new javafx.scene.layout.VBox(20);
+            welcomeBox.setAlignment(javafx.geometry.Pos.CENTER);
+            welcomeBox.setStyle("-fx-background-color: white; -fx-padding: 40;");
+
+            javafx.scene.text.Text title = new javafx.scene.text.Text("Bienvenue dans votre espace client NEXORA");
+            title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-fill: #1F2937;");
+
+            javafx.scene.text.Text subtitle = new javafx.scene.text.Text("Utilisez le menu à gauche pour naviguer");
+            subtitle.setStyle("-fx-font-size: 16px; -fx-fill: #6B7280;");
+
+            javafx.scene.layout.VBox menuInfo = new javafx.scene.layout.VBox(10);
+            menuInfo.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            menuInfo.setMaxWidth(400);
+            menuInfo.setStyle("-fx-background-color: #F3F4F6; -fx-padding: 20; -fx-background-radius: 8;");
+
+            javafx.scene.control.Label info1 = new javafx.scene.control.Label("🛍️ Gestion E-commerce - Parcourez et achetez des produits");
+            javafx.scene.control.Label info2 = new javafx.scene.control.Label("🎯 Gestion Activités - Découvrez les activités disponibles");
+            javafx.scene.control.Label info3 = new javafx.scene.control.Label("🌍 Gestion Destinations - Explorez les destinations");
+            javafx.scene.control.Label info4 = new javafx.scene.control.Label("⭐ Gestion Avis - Consultez les avis");
+            javafx.scene.control.Label info5 = new javafx.scene.control.Label("📋 Mes Commandes - Suivez vos commandes");
+            javafx.scene.control.Label info6 = new javafx.scene.control.Label("🛒 Mon Panier - Gérez votre panier");
+
+            info1.setStyle("-fx-font-size: 14px; -fx-text-fill: #374151;");
+            info2.setStyle("-fx-font-size: 14px; -fx-text-fill: #374151;");
+            info3.setStyle("-fx-font-size: 14px; -fx-text-fill: #374151;");
+            info4.setStyle("-fx-font-size: 14px; -fx-text-fill: #374151;");
+            info5.setStyle("-fx-font-size: 14px; -fx-text-fill: #374151;");
+            info6.setStyle("-fx-font-size: 14px; -fx-text-fill: #374151;");
+
+            menuInfo.getChildren().addAll(info1, info2, info3, info4, info5, info6);
+            welcomeBox.getChildren().addAll(title, subtitle, menuInfo);
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(welcomeBox);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
@@ -45,6 +88,21 @@ public class DashboardClientController {
             e.printStackTrace();
             showAlert("Erreur", "Impossible de charger le catalogue: " + e.getMessage());
         }
+    }
+
+    @FXML
+    public void showActivites() {
+        loadView("/homeactivite.fxml", "Activités");
+    }
+
+    @FXML
+    public void showDestinations() {
+        loadView("/DestinationView.fxml", "Destinations");
+    }
+
+    @FXML
+    public void showAvis() {
+        loadView("/AvisCommentaire.fxml", "Avis et Commentaires");
     }
 
     @FXML
@@ -82,16 +140,55 @@ public class DashboardClientController {
             showAlert("Erreur", "Impossible de charger les commandes: " + e.getMessage());
         }
     }
+    
+    @FXML
+    public void showStatistiques() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/StatistiquesClient.fxml"));
+            Parent view = loader.load();
+
+            StatistiquesClientController controller = loader.getController();
+            controller.setUser(currentUser);
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger les statistiques: " + e.getMessage());
+        }
+    }
 
     @FXML
     public void handleLogout() {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/login.fxml"));
+            // Effacer la session
+            com.pi.utils.SessionManager.clearSession();
+            
+            // Charger la page de login
+            Parent root = FXMLLoader.load(getClass().getResource("/loginne.fxml"));
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();
             stage.setScene(new Scene(root));
-            stage.setTitle("Connexion");
+            stage.setTitle("Connexion - NEXORA");
+            System.out.println("✅ Déconnexion réussie");
         } catch (IOException e) {
             e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger la page de connexion: " + e.getMessage());
+        }
+    }
+
+    private void loadView(String fxmlPath, String viewName) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Parent view = loader.load();
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+            System.out.println("✅ Vue chargée: " + viewName);
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger " + viewName + ": " + e.getMessage());
         }
     }
 

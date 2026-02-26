@@ -10,6 +10,7 @@ public class Product {
     private int partenaireId;
     private String categorie;
     private String statut;
+    private String imageUrl;
 
     // Constructeurs
     public Product() {}
@@ -46,6 +47,9 @@ public class Product {
 
     public String getStatut() { return statut; }
     public void setStatut(String statut) { this.statut = statut; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
     @Override
     public String toString() {

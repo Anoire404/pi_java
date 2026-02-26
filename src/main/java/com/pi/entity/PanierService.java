@@ -136,14 +136,18 @@ public class PanierService {
 
     // 7. VALIDER commande
     public commande passerCommande(int clientId, String clientNom) throws SQLException {
+        System.out.println("🛒 Passage de commande pour: " + clientNom + " (ID: " + clientId + ")");
+        
         // Vérifier panier non vide
         List<PanierItem> panier = getPanier(clientId);
         if (panier.isEmpty()) {
             throw new SQLException("❌ Panier vide");
         }
+        System.out.println("  ✓ Panier contient " + panier.size() + " article(s)");
 
         // Calculer total
         double total = calculerTotalPanier(clientId);
+        System.out.println("  ✓ Total: " + total + " DH");
 
         // Créer commande
         CommandeService commandeService = new CommandeService();
@@ -155,6 +159,7 @@ public class PanierService {
         commande.setStatut("EN_ATTENTE");
 
         commandeService.ajouter(commande);
+        System.out.println("  ✓ Commande #" + commande.getId() + " créée");
 
         // Ajouter items
         CommandeItemService itemService = new CommandeItemService();
@@ -163,10 +168,10 @@ public class PanierService {
         for (PanierItem item : panier) {
             CommandeItem cmdItem = new CommandeItem();
             cmdItem.setCommandeId(commande.getId());
-            cmdItem.setProduitId(item.getProduitId());
             cmdItem.setProduitNom(item.getProduitNom());
             cmdItem.setQuantite(item.getQuantite());
             cmdItem.setPrixUnitaire(item.getPrixUnitaire());
+            cmdItem.setSousTotal(item.getTotal());
 
             itemService.ajouter(cmdItem);
 
@@ -179,7 +184,7 @@ public class PanierService {
         // Vider panier
         viderPanier(clientId);
 
-        System.out.println("✅ Commande #" + commande.getId() + " créée");
+        System.out.println("✅ Commande #" + commande.getId() + " créée avec succès pour " + clientNom);
         return commande;
     }
 }

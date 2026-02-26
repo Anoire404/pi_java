@@ -18,8 +18,8 @@ public class ProductService implements icruda<Product> {
     // 1. AJOUTER
     @Override
     public void ajouter(Product produits) throws SQLException {
-        String sql = "INSERT INTO produits (nom, description, prix, quantite, partenaire_id, categorie, statut) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO produits (nom, description, prix, quantite, partenaire_id, categorie, statut, image_url) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         PreparedStatement st = con.prepareStatement(sql);
         st.setString(1, produits.getNom());
@@ -29,6 +29,7 @@ public class ProductService implements icruda<Product> {
         st.setInt(5, produits.getPartenaireId());  // ← Utilise l'ID de l'utilisateur connecté
         st.setString(6, produits.getCategorie());
         st.setString(7, produits.getStatut());
+        st.setString(8, produits.getImageUrl());
 
         st.executeUpdate();
         System.out.println("✅ Produit ajouté pour le partenaire ID: " + produits.getPartenaireId());
@@ -76,6 +77,7 @@ public class ProductService implements icruda<Product> {
             p.setPartenaireId(rs.getInt("partenaire_id"));
             p.setCategorie(rs.getString("categorie"));
             p.setStatut(rs.getString("statut"));
+            p.setImageUrl(rs.getString("image_url"));
 
             produits.add(p);
         }
@@ -88,7 +90,7 @@ public class ProductService implements icruda<Product> {
     // Modifier produit complet (AVEC VÉRIFICATION PARTENAIRE)
     public void modifierProduitPartenaire(Product product, int partenaireId) throws SQLException {
         String sql = "UPDATE produits SET nom = ?, description = ?, prix = ?, " +
-                "quantite = ?, categorie = ?, statut = ? WHERE id = ? AND partenaire_id = ?";
+                "quantite = ?, categorie = ?, statut = ?, image_url = ? WHERE id = ? AND partenaire_id = ?";
 
         PreparedStatement st = con.prepareStatement(sql);
         st.setString(1, product.getNom());
@@ -97,8 +99,9 @@ public class ProductService implements icruda<Product> {
         st.setInt(4, product.getQuantite());
         st.setString(5, product.getCategorie());
         st.setString(6, product.getStatut());
-        st.setInt(7, product.getId());
-        st.setInt(8, partenaireId); // ← Vérifie que le produit appartient au partenaire
+        st.setString(7, product.getImageUrl());
+        st.setInt(8, product.getId());
+        st.setInt(9, partenaireId); // ← Vérifie que le produit appartient au partenaire
 
         int rows = st.executeUpdate();
         if (rows > 0) {
@@ -277,6 +280,7 @@ public class ProductService implements icruda<Product> {
             p.setPartenaireId(rs.getInt("partenaire_id"));
             p.setCategorie(rs.getString("categorie"));
             p.setStatut(rs.getString("statut"));
+            p.setImageUrl(rs.getString("image_url"));
 
             produits.add(p);
         }

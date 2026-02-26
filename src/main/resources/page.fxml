@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.text.Text?>
 
 <AnchorPane prefHeight="720.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.pageController">
@@ -16,7 +17,9 @@
         <top>
             <HBox alignment="CENTER_LEFT" prefHeight="60" spacing="10" styleClass="top-bar-white">
                 <Text styleClass="logo-top-white" text="NEXORA" />
-                <Text styleClass="version-top-white" text="v3" />
+                <Text styleClass="version-top-white" text="• Espace Administrateur" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#handleLogout" styleClass="btn-danger" text="Déconnexion" />
             </HBox>
         </top>
 
@@ -25,12 +28,12 @@
             <VBox prefWidth="220" spacing="25" styleClass="menu-white">
 
                 <VBox prefHeight="278.0" prefWidth="195.0" spacing="15">
-                    <Label styleClass="menu-header-white" text="MENU PRINCIPAL" />
-                    <Button mnemonicParsing="false" onAction="#showUsers" styleClass="menu-btn-white" text="gestione Utilisateurs" />
-                    <Button mnemonicParsing="false" onAction="#showeactivite" styleClass="menu-btn-white" text="gestion activite" />
-                    <Button mnemonicParsing="false" onAction="#showecomerce" styleClass="menu-btn-white" text="gestione E-commerce" />
-                    <Button mnemonicParsing="false" onAction="#showReclamation" styleClass="menu-btn-white" text="gestion Destination" />
-                    <Button mnemonicParsing="false" onAction="#showReclamation" styleClass="menu-btn-white" text="gestion Avis " />
+                    <Label styleClass="menu-header-white" text="MENU ADMINISTRATEUR" />
+                    <Button mnemonicParsing="false" onAction="#showUsers" styleClass="menu-btn-white" text="👥 Gestion Utilisateurs" />
+                    <Button mnemonicParsing="false" onAction="#showeactivite" styleClass="menu-btn-white" text="📋 Gestion Activités" />
+                    <Button mnemonicParsing="false" onAction="#showecomerce" styleClass="menu-btn-white" text="🛍️ Gestion E-commerce" />
+                    <Button mnemonicParsing="false" onAction="#showedestination" styleClass="menu-btn-white" text="🌍 Gestion Destinations" />
+                    <Button mnemonicParsing="false" onAction="#showeavis" styleClass="menu-btn-white" text="⭐ Gestion Avis" />
                 </VBox>
             </VBox>
         </left>

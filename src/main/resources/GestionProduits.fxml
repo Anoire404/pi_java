@@ -1,86 +1,124 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<VBox alignment="TOP_CENTER" spacing="20.0" style="-fx-padding: 20;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.GestionProduitsController">
-    <children>
-        <Text text="GESTION DES PRODUITS">
-            <font>
-                <Font name="System Bold" size="20.0" />
-            </font>
-        </Text>
-
-        <HBox alignment="CENTER_RIGHT" prefWidth="860.0">
+<ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.GestionProduitsController">
+    <content>
+        <VBox spacing="20.0" style="-fx-background-color: #F8FAFC; -fx-padding: 20;">
             <children>
-                <Button onAction="#handleAdd" style="-fx-background-color: #27ae60;" text="➕ Nouveau Produit" textFill="WHITE" />
-            </children>
-        </HBox>
-
-        <TableView fx:id="produitsTable" prefHeight="502.0" prefWidth="860.0">
-            <columns>
-                <TableColumn fx:id="nomColumn" prefWidth="250.0" text="Nom" />
-                <TableColumn fx:id="prixColumn" prefWidth="100.0" text="Prix" />
-                <TableColumn fx:id="quantiteColumn" prefWidth="100.0" text="Stock" />
-                <TableColumn fx:id="statutColumn" prefWidth="100.0" text="Statut" />
-                <TableColumn fx:id="actionsColumn" prefWidth="300.0" text="Actions" />
-            </columns>
-        </TableView>
-
-        <!-- Formulaire -->
-        <VBox fx:id="formContainer" spacing="10.0" style="-fx-border-color: #bdc3c7; -fx-padding: 15;" visible="false">
-            <children>
-                <Label fx:id="formTitle" style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Ajouter un produit" />
-
-                <GridPane hgap="10.0" vgap="10.0">
+                <!-- Header -->
+                <HBox alignment="CENTER_LEFT" spacing="20">
                     <children>
-                        <Label text="Nom:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <TextField fx:id="nomField" prefWidth="300.0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-
-                        <Label text="Description:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <TextArea fx:id="descriptionField" prefHeight="60.0" prefWidth="300.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-
-                        <Label text="Prix:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <TextField fx:id="prixField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-
-                        <Label text="Quantité:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                        <TextField fx:id="quantiteField" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-
-                        <Label text="Statut:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
-                        <ComboBox fx:id="statutComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                    </children>
-                    <columnConstraints>
-                        <ColumnConstraints halignment="RIGHT" minWidth="80.0" />
-                        <ColumnConstraints minWidth="300.0" />
-                    </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-               </rowConstraints>
-                </GridPane>
-
-                <HBox alignment="CENTER" spacing="20.0">
-                    <children>
-                        <Button onAction="#handleSave" style="-fx-background-color: #2980b9;" text="Enregistrer" textFill="WHITE" />
-                        <Button onAction="#handleCancel" style="-fx-background-color: #95a5a6;" text="Annuler" textFill="WHITE" />
+                        <Text text="GESTION DES PRODUITS" style="-fx-fill: #1F2937; -fx-font-size: 24px; -fx-font-weight: bold;" />
+                        <javafx.scene.layout.Region HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleAdd" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand;" text="➕ Nouveau Produit" />
                     </children>
                 </HBox>
+
+                <!-- Grille de produits (cartes) -->
+                <FlowPane fx:id="produitsContainer" hgap="20" vgap="20" style="-fx-background-color: transparent;">
+                    <!-- Les cartes de produits seront ajoutées dynamiquement ici -->
+                </FlowPane>
+
+                <!-- Formulaire d'ajout/modification -->
+                <VBox fx:id="formContainer" spacing="20.0" style="-fx-background-color: white; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);" visible="false">
+                    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="20">
+                            <children>
+                                <Label fx:id="formTitle" style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1F2937;" text="Ajouter un produit" />
+                                <javafx.scene.layout.Region HBox.hgrow="ALWAYS" />
+                                <Button onAction="#handleCancel" style="-fx-background-color: transparent; -fx-text-fill: #6B7280; -fx-font-size: 20px; -fx-cursor: hand;" text="✕" />
+                            </children>
+                        </HBox>
+
+                        <GridPane hgap="15.0" vgap="15.0">
+                            <children>
+                                <Label text="Nom du produit:" style="-fx-font-weight: bold; -fx-text-fill: #374151;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <children>
+                                        <TextField fx:id="nomField" promptText="Ex: Laptop Dell XPS" style="-fx-pref-width: 400;" />
+                                        <Label fx:id="nomError" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;" visible="false" />
+                                    </children>
+                                </VBox>
+
+                                <Label text="Description:" style="-fx-font-weight: bold; -fx-text-fill: #374151;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                    <children>
+                                        <TextArea fx:id="descriptionField" prefHeight="80.0" promptText="Description détaillée du produit..." style="-fx-pref-width: 400;" />
+                                        <Label fx:id="descriptionError" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;" visible="false" />
+                                    </children>
+                                </VBox>
+
+                                <Label text="Prix (DH):" style="-fx-font-weight: bold; -fx-text-fill: #374151;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                    <children>
+                                        <TextField fx:id="prixField" promptText="Ex: 5999.99" style="-fx-pref-width: 200;" />
+                                        <Label fx:id="prixError" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;" visible="false" />
+                                    </children>
+                                </VBox>
+
+                                <Label text="Quantité en stock:" style="-fx-font-weight: bold; -fx-text-fill: #374151;" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                    <children>
+                                        <TextField fx:id="quantiteField" promptText="Ex: 50" style="-fx-pref-width: 200;" />
+                                        <Label fx:id="quantiteError" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;" visible="false" />
+                                    </children>
+                                </VBox>
+
+                                <Label text="Statut:" style="-fx-font-weight: bold; -fx-text-fill: #374151;" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                <ComboBox fx:id="statutComboBox" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                <Label text="Image du produit:" style="-fx-font-weight: bold; -fx-text-fill: #374151;" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                <VBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                                    <children>
+                                        <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                            <children>
+                                                <TextField fx:id="imagePathField" editable="false" prefWidth="250.0" promptText="Aucune image sélectionnée" />
+                                                <Button onAction="#handleSelectImage" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 16; -fx-cursor: hand;" text="📁 Parcourir..." />
+                                            </children>
+                                        </HBox>
+                                        <javafx.scene.image.ImageView fx:id="imagePreview" fitHeight="120.0" fitWidth="120.0" preserveRatio="true" style="-fx-border-color: #E5E7EB; -fx-border-width: 2; -fx-border-radius: 4;" />
+                                    </children>
+                                </VBox>
+                            </children>
+                            <columnConstraints>
+                                <ColumnConstraints halignment="RIGHT" minWidth="150.0" />
+                                <ColumnConstraints minWidth="400.0" />
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                            </rowConstraints>
+                        </GridPane>
+
+                        <HBox alignment="CENTER" spacing="15.0">
+                            <padding><Insets top="10"/></padding>
+                            <children>
+                                <Button onAction="#handleSave" style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 30; -fx-cursor: hand;" text="💾 Enregistrer" />
+                                <Button onAction="#handleCancel" style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 30; -fx-cursor: hand;" text="Annuler" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
             </children>
         </VBox>
-    </children>
-</VBox>
+    </content>
+</ScrollPane>

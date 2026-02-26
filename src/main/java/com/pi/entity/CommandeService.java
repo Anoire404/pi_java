@@ -17,15 +17,14 @@ public class CommandeService implements icruda<commande> {
     // 1. AJOUTER
     @Override
     public void ajouter(commande commande) throws SQLException {
-        String sql = "INSERT INTO commande (user_id, client_nom, date_commande, total, statut) " +
-                "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO commande (client_nom, date_commande, total, statut) " +
+                "VALUES (?, ?, ?, ?)";
 
         PreparedStatement st = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-        st.setInt(1, commande.getUserId());
-        st.setString(2, commande.getClientNom());
-        st.setDate(3, new java.sql.Date(commande.getDateCommande().getTime()));
-        st.setDouble(4, commande.getTotal());
-        st.setString(5, commande.getStatut());
+        st.setString(1, commande.getClientNom());
+        st.setDate(2, new java.sql.Date(commande.getDateCommande().getTime()));
+        st.setDouble(3, commande.getTotal());
+        st.setString(4, commande.getStatut());
 
         st.executeUpdate();
 
@@ -68,7 +67,6 @@ public class CommandeService implements icruda<commande> {
         while (rs.next()) {
             commande c = new commande();
             c.setId(rs.getInt("id"));
-            c.setUserId(rs.getInt("user_id"));
             c.setClientNom(rs.getString("client_nom"));
             c.setDateCommande(rs.getDate("date_commande"));
             c.setTotal(rs.getDouble("total"));
@@ -79,26 +77,29 @@ public class CommandeService implements icruda<commande> {
         return commandes;
     }
 
-    // Commandes par client
-    public List<commande> getByClientId(int userId) throws SQLException {
+    // Commandes par client (recherche par nom)
+    public List<commande> getByClientNom(String clientNom) throws SQLException {
         List<commande> commandes = new ArrayList<>();
-        String sql = "SELECT * FROM commande WHERE user_id = ? ORDER BY date_commande DESC";
+        String sql = "SELECT * FROM commande WHERE client_nom LIKE ? ORDER BY date_commande DESC";
 
+        System.out.println("🔍 Recherche commandes pour client_nom LIKE: %" + clientNom + "%");
+        
         PreparedStatement st = con.prepareStatement(sql);
-        st.setInt(1, userId);
+        st.setString(1, "%" + clientNom + "%");
         ResultSet rs = st.executeQuery();
 
         while (rs.next()) {
             commande c = new commande();
             c.setId(rs.getInt("id"));
-            c.setUserId(rs.getInt("user_id"));
             c.setClientNom(rs.getString("client_nom"));
             c.setDateCommande(rs.getDate("date_commande"));
             c.setTotal(rs.getDouble("total"));
             c.setStatut(rs.getString("statut"));
             commandes.add(c);
+            System.out.println("  ✓ Commande #" + c.getId() + " - " + c.getClientNom());
         }
 
+        System.out.println("📊 Total: " + commandes.size() + " commande(s) trouvée(s)");
         return commandes;
     }
 
@@ -112,7 +113,6 @@ public class CommandeService implements icruda<commande> {
         if (rs.next()) {
             commande c = new commande();
             c.setId(rs.getInt("id"));
-            c.setUserId(rs.getInt("user_id"));
             c.setClientNom(rs.getString("client_nom"));
             c.setDateCommande(rs.getDate("date_commande"));
             c.setTotal(rs.getDouble("total"));

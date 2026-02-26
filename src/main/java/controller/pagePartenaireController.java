@@ -1,0 +1,129 @@
+package controller;
+
+import com.pi.entities.user;
+import com.pi.utils.SessionManager;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+public class pagePartenaireController {
+
+    @FXML
+    private AnchorPane contentPane;
+    
+    private user currentUser;
+    
+    @FXML
+    public void initialize() {
+        // Récupérer l'utilisateur de la session
+        currentUser = SessionManager.getCurrentUser();
+    }
+
+    @FXML
+    void showecomerce() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionProduits.fxml"));
+            Parent page = loader.load();
+            
+            // Passer l'ID du partenaire au contrôleur
+            GestionProduitsController controller = loader.getController();
+            if (currentUser != null) {
+                controller.setPartenaireId(currentUser.getId());
+            }
+
+            contentPane.getChildren().setAll(page);
+            AnchorPane.setTopAnchor(page, 0.0);
+            AnchorPane.setBottomAnchor(page, 0.0);
+            AnchorPane.setLeftAnchor(page, 0.0);
+            AnchorPane.setRightAnchor(page, 0.0);
+            
+        } catch (IOException e) {
+            System.out.println("❌ Impossible de charger GestionProduits");
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    void showeactivite() {
+        loadPage("activite.fxml");
+    }
+    
+    @FXML
+    void showedestination() {
+        loadPage("DestinationView.fxml");
+    }
+
+    @FXML
+    void showeavis() {
+        loadPage("AvisCommentaire.fxml");
+    }
+    
+    @FXML
+    void showStatistiques() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/StatistiquesPartenaire.fxml"));
+            Parent page = loader.load();
+            
+            // Passer l'utilisateur au contrôleur des statistiques
+            StatistiquesPartenaireController controller = loader.getController();
+            if (currentUser != null) {
+                controller.setUser(currentUser);
+            }
+
+            contentPane.getChildren().setAll(page);
+            AnchorPane.setTopAnchor(page, 0.0);
+            AnchorPane.setBottomAnchor(page, 0.0);
+            AnchorPane.setLeftAnchor(page, 0.0);
+            AnchorPane.setRightAnchor(page, 0.0);
+            
+            System.out.println("✅ Statistiques partenaire chargées");
+        } catch (IOException e) {
+            System.out.println("❌ Impossible de charger les statistiques");
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    void handleLogout() {
+        try {
+            // Effacer la session
+            com.pi.utils.SessionManager.clearSession();
+            
+            // Charger la page de login
+            Parent root = FXMLLoader.load(getClass().getResource("/loginne.fxml"));
+            Stage stage = (Stage) contentPane.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle("Connexion - NEXORA");
+            System.out.println("✅ Déconnexion réussie");
+        } catch (IOException e) {
+            System.out.println("❌ Erreur lors de la déconnexion: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    private void loadPage(String fxmlName) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/" + fxmlName)
+            );
+
+            Parent page = loader.load();
+
+            contentPane.getChildren().setAll(page);
+
+            AnchorPane.setTopAnchor(page, 0.0);
+            AnchorPane.setBottomAnchor(page, 0.0);
+            AnchorPane.setLeftAnchor(page, 0.0);
+            AnchorPane.setRightAnchor(page, 0.0);
+
+        } catch (IOException e) {
+            System.out.println("❌ Impossible de charger : " + fxmlName);
+            e.printStackTrace();
+        }
+    }
+}

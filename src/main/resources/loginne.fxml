@@ -16,7 +16,6 @@
             <padding><Insets top="16" right="32" bottom="16" left="32"/></padding>
             <Text styleClass="logo-top-white" text="NEXORA" />
             <Region HBox.hgrow="ALWAYS" />
-            <Button styleClass="btn-back" text="← Retour" />
         </HBox>
     </top>
 
@@ -38,11 +37,13 @@
                     <VBox spacing="12">
                         <Label text="Email" styleClass="field-label-white" />
                         <TextField fx:id="emailL" styleClass="field-white-simple" promptText="votre@email.com" />
+                        <Label fx:id="emailError" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;" visible="false" />
                     </VBox>
                     
                     <VBox spacing="12">
                         <Label text="Mot de passe" styleClass="field-label-white" />
                         <TextField fx:id="motp" styleClass="field-white-simple" promptText="••••••••" />
+                        <Label fx:id="motpError" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;" visible="false" />
                     </VBox>
                     
                     <Button onAction="#login" styleClass="btn-violet" text="Se connecter" prefWidth="Infinity">

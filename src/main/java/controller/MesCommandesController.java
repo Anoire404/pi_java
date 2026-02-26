@@ -23,7 +23,7 @@ public class MesCommandesController {
     @FXML
     private TableColumn<commande, Integer> idColumn;
     @FXML
-    private TableColumn<commande, String> dateColumn;
+    private TableColumn<commande, java.util.Date> dateColumn;
     @FXML
     private TableColumn<commande, Double> totalColumn;
     @FXML
@@ -57,11 +57,13 @@ public class MesCommandesController {
 
     public void setUser(user user) {
         this.currentUser = user;
+        System.out.println("✅ Utilisateur défini dans MesCommandes: " + user.getPrenom() + " " + user.getName());
         loadCommandes();
     }
 
     @FXML
     public void initialize() {
+        System.out.println("🔧 Initialisation de MesCommandesController");
         // Configuration des colonnes de la table des commandes
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         dateColumn.setCellValueFactory(new PropertyValueFactory<>("dateCommande"));
@@ -69,15 +71,16 @@ public class MesCommandesController {
         statutColumn.setCellValueFactory(new PropertyValueFactory<>("statut"));
 
         // Formatage de la date
-        dateColumn.setCellFactory(column -> new TableCell<commande, String>() {
+        dateColumn.setCellFactory(column -> new TableCell<commande, java.util.Date>() {
             @Override
-            protected void updateItem(String item, boolean empty) {
+            protected void updateItem(java.util.Date item, boolean empty) {
                 super.updateItem(item, empty);
-                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                if (empty || item == null) {
                     setText(null);
                 } else {
-                    commande commande = getTableRow().getItem();
-                    setText(commande.getDateCommande().toString());
+                    // Format simple de la date
+                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
+                    setText(sdf.format(item));
                 }
             }
         });
@@ -156,12 +159,39 @@ public class MesCommandesController {
 
     private void loadCommandes() {
         try {
+            if (currentUser == null) {
+                System.out.println("⚠️ Utilisateur non défini, impossible de charger les commandes");
+                return;
+            }
+            
             commandesList.clear();
-            // Récupérer les commandes du client connecté
-            List<commande> commandes = commandeService.getByClientId(currentUser.getId());
+            // Récupérer les commandes du client connecté par son nom
+            String clientNom = currentUser.getPrenom() + " " + currentUser.getName();
+            System.out.println("🔍 Recherche des commandes pour: " + clientNom);
+            
+            // DEBUG: Afficher toutes les commandes de la base
+            try {
+                List<commande> toutesCommandes = commandeService.afficher();
+                System.out.println("📊 DEBUG - Toutes les commandes dans la base:");
+                for (commande c : toutesCommandes) {
+                    System.out.println("  - Commande #" + c.getId() + " | Client: '" + c.getClientNom() + "' | Total: " + c.getTotal() + " DH");
+                }
+            } catch (Exception e) {
+                System.err.println("Erreur lors de l'affichage debug: " + e.getMessage());
+            }
+            
+            List<commande> commandes = commandeService.getByClientNom(clientNom);
+            System.out.println("✅ " + commandes.size() + " commande(s) trouvée(s)");
+            
             commandesList.addAll(commandes);
             commandesTable.setItems(commandesList);
+            
+            if (commandes.isEmpty()) {
+                System.out.println("ℹ️ Aucune commande trouvée pour ce client");
+            }
         } catch (SQLException e) {
+            System.err.println("❌ Erreur lors du chargement des commandes: " + e.getMessage());
+            e.printStackTrace();
             showAlert("Erreur", "Impossible de charger les commandes: " + e.getMessage());
         }
     }

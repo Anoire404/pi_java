@@ -15,7 +15,6 @@
             <Text styleClass="version-top-white" text="• Espace Client" />
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="welcomeLabel" style="-fx-text-fill: #6B7280; -fx-font-size: 14px; -fx-font-weight: 600;" />
-            <Button onAction="#showPanier" styleClass="btn-secondary" text="🛒 Panier" />
             <Button onAction="#handleLogout" styleClass="btn-danger" text="Déconnexion" />
         </HBox>
     </top>
@@ -29,8 +28,13 @@
                 <padding><Insets bottom="8"/></padding>
             </Label>
             
-            <Button onAction="#showCatalogue" styleClass="menu-btn-white" text="🛍️ Catalogue" prefWidth="Infinity" />
+            <Button onAction="#showStatistiques" styleClass="menu-btn-white" text="📊 Mes Statistiques Shopping" prefWidth="Infinity" />
+            <Button onAction="#showCatalogue" styleClass="menu-btn-white" text="🛍️ Gestion E-commerce" prefWidth="Infinity" />
+            <Button onAction="#showActivites" styleClass="menu-btn-white" text="🎯 Gestion Activités" prefWidth="Infinity" />
+            <Button onAction="#showDestinations" styleClass="menu-btn-white" text="🌍 Gestion Destinations" prefWidth="Infinity" />
+            <Button onAction="#showAvis" styleClass="menu-btn-white" text="⭐ Gestion Avis" prefWidth="Infinity" />
             <Button onAction="#showMesCommandes" styleClass="menu-btn-white" text="📋 Mes Commandes" prefWidth="Infinity" />
+            <Button onAction="#showPanier" styleClass="menu-btn-white" text="🛒 Mon Panier" prefWidth="Infinity" />
             
             <Region VBox.vgrow="ALWAYS" />
             
