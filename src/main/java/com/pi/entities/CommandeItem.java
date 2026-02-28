@@ -42,6 +42,6 @@ public class CommandeItem {
 
     @Override
     public String toString() {
-        return produitNom + " x" + quantite + " = " + sousTotal + " DH";
+        return produitNom + " x" + quantite + " = " + sousTotal + " TND";
     }
 }

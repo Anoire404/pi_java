@@ -42,6 +42,6 @@ public class commande {
 
     @Override
     public String toString() {
-        return "Commande #" + id + " - " + clientNom + " (" + total + " DH) - " + statut;
+        return "Commande #" + id + " - " + clientNom + " (" + total + " TND) - " + statut;
     }
 }

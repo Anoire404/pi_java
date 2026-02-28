@@ -53,6 +53,6 @@ public class Product {
 
     @Override
     public String toString() {
-        return id + " - " + nom + " (" + prix + " DH) - Stock: " + quantite;
+        return id + " - " + nom + " (" + prix + " TND) - Stock: " + quantite;
     }
 }

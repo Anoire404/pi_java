@@ -4,6 +4,7 @@ import com.pi.entities.user;
 import com.pi.entities.Product;
 import com.pi.entity.ProductService;
 import com.pi.entity.PanierService;
+import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -11,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -18,10 +20,50 @@ public class DashboardClientController {
 
     @FXML private Label welcomeLabel;
     @FXML private StackPane contentPane;
+    @FXML private Button chatbotFloatingButton;
 
     private user currentUser;
     private ProductService productService = new ProductService();
     private PanierService panierService = new PanierService();
+
+    @FXML
+    public void initialize() {
+        // Animation du bouton chatbot (pulse effect)
+        if (chatbotFloatingButton != null) {
+            System.out.println("✅ Bouton chatbot initialisé");
+            
+            // S'assurer que le bouton est cliquable
+            chatbotFloatingButton.setPickOnBounds(true);
+            chatbotFloatingButton.setMouseTransparent(false);
+            
+            // Test de clic
+            chatbotFloatingButton.setOnMouseClicked(event -> {
+                System.out.println("🖱️ CLIC DÉTECTÉ sur le bouton chatbot!");
+            });
+            
+            animateChatbotButton();
+        } else {
+            System.out.println("⚠️ Bouton chatbot non trouvé");
+        }
+    }
+
+    private void animateChatbotButton() {
+        try {
+            // Animation de pulsation simple
+            ScaleTransition pulse = new ScaleTransition(Duration.seconds(2), chatbotFloatingButton);
+            pulse.setFromX(1.0);
+            pulse.setFromY(1.0);
+            pulse.setToX(1.08);
+            pulse.setToY(1.08);
+            pulse.setCycleCount(Animation.INDEFINITE);
+            pulse.setAutoReverse(true);
+            pulse.play();
+            
+            System.out.println("✅ Animation chatbot démarrée");
+        } catch (Exception e) {
+            System.err.println("⚠️ Erreur animation: " + e.getMessage());
+        }
+    }
 
     public void setUser(user user) {
         this.currentUser = user;
@@ -75,11 +117,8 @@ public class DashboardClientController {
     @FXML
     public void showCatalogue() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/CatalogueClient.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/CatalogueClientVariants.fxml"));
             Parent view = loader.load();
-
-            CatalogueClientController controller = loader.getController();
-            controller.setUser(currentUser);
 
             contentPane.getChildren().clear();
             contentPane.getChildren().add(view);
@@ -142,23 +181,24 @@ public class DashboardClientController {
     }
     
     @FXML
-    public void showStatistiques() {
+    public void showChatbot() {
+        System.out.println("🤖 Ouverture du chatbot...");
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/StatistiquesClient.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Chatbot.fxml"));
             Parent view = loader.load();
-
-            StatistiquesClientController controller = loader.getController();
-            controller.setUser(currentUser);
 
             contentPane.getChildren().clear();
             contentPane.getChildren().add(view);
+            
+            System.out.println("✅ Chatbot chargé avec succès");
 
         } catch (IOException e) {
+            System.err.println("❌ Erreur chargement chatbot: " + e.getMessage());
             e.printStackTrace();
-            showAlert("Erreur", "Impossible de charger les statistiques: " + e.getMessage());
+            showAlert("Erreur", "Impossible de charger le chatbot: " + e.getMessage());
         }
     }
-
+    
     @FXML
     public void handleLogout() {
         try {

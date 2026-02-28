@@ -6,12 +6,12 @@ import com.pi.entities.user;
 import com.pi.entity.AvisService;
 import com.pi.entity.CommentaireService;
 import com.pi.entity.userservice;
+import com.pi.utils.AlertUtils;
 import com.pi.validation.ValidationException;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import utils.AlertUtils;
 
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;

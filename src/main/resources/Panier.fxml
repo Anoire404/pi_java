@@ -48,6 +48,18 @@
                                         
                                         <Separator />
                                         
+                                        <!-- Code Promo -->
+                                        <VBox spacing="8">
+                                            <Text text="Code promo" style="-fx-fill: #6B7280; -fx-font-size: 14px; -fx-font-weight: bold;" />
+                                            <HBox spacing="8">
+                                                <TextField fx:id="codePromoField" promptText="Entrez votre code" style="-fx-pref-width: 180;" />
+                                                <Button fx:id="appliquerCodeBtn" onAction="#handleAppliquerCode" text="Appliquer" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-cursor: hand;" />
+                                            </HBox>
+                                            <Label fx:id="reductionLabel" text="-0.000 TND" style="-fx-text-fill: #27ae60; -fx-font-size: 14px; -fx-font-weight: bold;" visible="false" />
+                                        </VBox>
+                                        
+                                        <Separator />
+                                        
                                         <HBox alignment="CENTER_LEFT">
                                             <children>
                                                 <Text text="Nombre d'articles:" style="-fx-fill: #6B7280; -fx-font-size: 14px;" />

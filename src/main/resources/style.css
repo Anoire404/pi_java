@@ -710,3 +710,37 @@ TableView .table-cell {
 .shadow-lg {
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 12, 0, 0, 4);
 }
+
+
+/* =====================================
+   BOUTON CHATBOT FLOTTANT
+===================================== */
+.chatbot-floating-btn {
+    -fx-background-color: linear-gradient(to bottom right, #667eea, #764ba2);
+    -fx-text-fill: white;
+    -fx-font-size: 36px;
+    -fx-background-radius: 50%;
+    -fx-min-width: 75px;
+    -fx-min-height: 75px;
+    -fx-max-width: 75px;
+    -fx-max-height: 75px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 15, 0, 0, 5);
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-mouse-transparent: false;
+}
+
+.chatbot-floating-btn:hover {
+    -fx-background-color: linear-gradient(to bottom right, #5568d3, #6a3f8f);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 20, 0, 0, 8);
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.chatbot-floating-btn:pressed {
+    -fx-background-color: linear-gradient(to bottom right, #4a52b8, #5a3578);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0, 0, 3);
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+}

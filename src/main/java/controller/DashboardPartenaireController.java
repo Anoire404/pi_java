@@ -45,10 +45,10 @@ public class DashboardPartenaireController {
     @FXML
     public void showGestionProduits() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionProduits.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionProduitsVariants.fxml"));
             Parent view = loader.load();
 
-            GestionProduitsController controller = loader.getController();
+            GestionProduitsVariantsController controller = loader.getController();
             controller.setPartenaireId(this.partenaireId);  // ← Transmission du bon ID
 
             contentPane.getChildren().clear();

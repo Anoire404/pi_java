@@ -3,6 +3,7 @@ package com.pi.entities;
 public class PanierItem {
     private int id;
     private int produitId;
+    private String variantSku;  // Pour le nouveau système de variants
     private String produitNom;
     private double prixUnitaire;
     private int quantite;
@@ -17,6 +18,9 @@ public class PanierItem {
 
     public int getProduitId() { return produitId; }
     public void setProduitId(int produitId) { this.produitId = produitId; }
+
+    public String getVariantSku() { return variantSku; }
+    public void setVariantSku(String variantSku) { this.variantSku = variantSku; }
 
     public String getProduitNom() { return produitNom; }
     public void setProduitNom(String produitNom) { this.produitNom = produitNom; }
@@ -35,6 +39,6 @@ public class PanierItem {
 
     @Override
     public String toString() {
-        return produitNom + " x" + quantite + " = " + total + " DH";
+        return produitNom + " x" + quantite + " = " + total + " TND";
     }
 }

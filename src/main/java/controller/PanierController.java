@@ -1,7 +1,10 @@
 package controller;
 
+import com.pi.entities.CodePromo;
 import com.pi.entities.PanierItem;
 import com.pi.entities.user;
+import com.pi.entity.CodePromoService;
+import com.pi.entity.CommandeService;
 import com.pi.entity.PanierService;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -16,11 +19,18 @@ public class PanierController {
     @FXML private VBox emptyMessage;
     @FXML private Label totalLabel;
     @FXML private Label itemCountLabel;
+    @FXML private TextField codePromoField;
+    @FXML private Button appliquerCodeBtn;
+    @FXML private Label reductionLabel;
 
     private PanierService panierService = new PanierService();
+    private CodePromoService codePromoService = new CodePromoService();
+    private CommandeService commandeService = new CommandeService();
     private user currentUser;
     private int clientId = -1;
     private List<PanierItem> panierItems;
+    private CodePromo codePromoApplique = null;
+    private double montantReduction = 0.0;
 
     public void setUser(user user) {
         this.currentUser = user;
@@ -42,7 +52,9 @@ public class PanierController {
             }
             
             panierContainer.getChildren().clear();
-            panierItems = panierService.getPanier(clientId);
+            
+            // Charger les items du panier (ancien + nouveau système)
+            panierItems = panierService.getPanierAvecVariants(clientId);
             
             if (panierItems.isEmpty()) {
                 emptyMessage.setVisible(true);
@@ -61,6 +73,7 @@ public class PanierController {
             
         } catch (SQLException e) {
             showAlert("Erreur", "Impossible de charger le panier: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -88,7 +101,7 @@ public class PanierController {
         Label nomLabel = new Label(item.getProduitNom());
         nomLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1F2937;");
         
-        Label prixLabel = new Label(String.format("Prix unitaire: %.2f DH", item.getPrixUnitaire()));
+        Label prixLabel = new Label(String.format("Prix unitaire: %.3f TND", item.getPrixUnitaire()));
         prixLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
         
         infoBox.getChildren().addAll(nomLabel, prixLabel);
@@ -120,7 +133,7 @@ public class PanierController {
         priceBox.setAlignment(Pos.CENTER_RIGHT);
         priceBox.setStyle("-fx-min-width: 120;");
         
-        Label totalItemLabel = new Label(String.format("%.2f DH", item.getTotal()));
+        Label totalItemLabel = new Label(String.format("%.3f TND", item.getTotal()));
         totalItemLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2980b9;");
         
         Button deleteBtn = new Button("🗑️ Supprimer");
@@ -133,19 +146,6 @@ public class PanierController {
 
         card.getChildren().addAll(iconBox, infoBox, quantityBox, priceBox);
         return card;
-    }
-
-    private void updateSummary() {
-        try {
-            if (clientId == -1) return;
-            
-            double total = panierService.calculerTotalPanier(clientId);
-            totalLabel.setText(String.format("%.2f DH", total));
-            itemCountLabel.setText(String.valueOf(panierItems.size()));
-            
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
     }
 
     private void handleUpdateQuantity(PanierItem item, int newQuantity) {
@@ -224,15 +224,32 @@ public class PanierController {
                     // Passer la commande
                     var commande = panierService.passerCommande(clientId, currentUser.getPrenom() + " " + currentUser.getName());
 
-                    // Afficher message de succès
-                    Alert success = new Alert(Alert.AlertType.INFORMATION);
-                    success.setTitle("Commande validée");
-                    success.setHeaderText("✓ Commande #" + commande.getId() + " validée avec succès !");
-                    success.setContentText("Votre commande a été enregistrée.\nMontant total: " + String.format("%.3f TND", commande.getTotal()));
-                    success.showAndWait();
+                    // Appliquer le code promo si présent
+                    if (codePromoApplique != null && montantReduction > 0) {
+                        codePromoService.appliquerCode(
+                            codePromoApplique.getId(),
+                            clientId,
+                            commande.getId(),
+                            montantReduction
+                        );
+                        
+                        // Mettre à jour le total de la commande
+                        commande.setTotal(commande.getTotal() - montantReduction);
+                        commandeService.modifierCommande(commande);
+                        
+                        System.out.println("🎁 Code promo enregistré pour commande #" + commande.getId());
+                    }
 
-                    // Recharger le panier (qui sera vide)
-                    loadPanier();
+                    // Réinitialiser le code promo
+                    codePromoApplique = null;
+                    montantReduction = 0.0;
+                    codePromoField.clear();
+                    codePromoField.setDisable(false);
+                    appliquerCodeBtn.setDisable(false);
+                    reductionLabel.setVisible(false);
+
+                    // Ouvrir la fenêtre de paiement
+                    ouvrirFenetrePaiement(commande);
 
                 } catch (SQLException e) {
                     showAlert("Erreur", "Erreur lors de la validation de la commande: " + e.getMessage());
@@ -242,9 +259,100 @@ public class PanierController {
         });
     }
 
+    private void ouvrirFenetrePaiement(com.pi.entities.commande commande) {
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
+                getClass().getResource("/Paiement.fxml")
+            );
+            javafx.scene.Parent root = loader.load();
+            
+            PaiementController paiementController = loader.getController();
+            paiementController.setCommande(commande);
+            paiementController.setOnSuccessCallback(() -> {
+                // Callback après paiement réussi
+                loadPanier(); // Recharger le panier (qui sera vide)
+                showAlert("Succès", "Commande #" + commande.getId() + " payée avec succès!");
+            });
+            
+            javafx.stage.Stage stage = new javafx.stage.Stage();
+            stage.setTitle("Paiement - Commande #" + commande.getId());
+            stage.setScene(new javafx.scene.Scene(root, 600, 700));
+            stage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+            stage.show();
+            
+        } catch (Exception e) {
+            showAlert("Erreur", "Impossible d'ouvrir la fenêtre de paiement: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     @FXML
     public void handleRefresh() {
         loadPanier();
+    }
+
+    @FXML
+    public void handleAppliquerCode() {
+        try {
+            String code = codePromoField.getText().trim().toUpperCase();
+            if (code.isEmpty()) {
+                showAlert("Attention", "Veuillez saisir un code promo");
+                return;
+            }
+
+            if (panierItems == null || panierItems.isEmpty()) {
+                showAlert("Attention", "Votre panier est vide");
+                return;
+            }
+
+            double total = calculerTotal();
+            codePromoApplique = codePromoService.validerCode(code, clientId, total);
+            montantReduction = codePromoApplique.calculerReduction(total);
+            
+            reductionLabel.setText(String.format("-%.3f TND", montantReduction));
+            reductionLabel.setVisible(true);
+            appliquerCodeBtn.setDisable(true);
+            codePromoField.setDisable(true);
+            
+            updateSummary();
+            
+            showAlert("Succès", "✅ Code promo appliqué: " + codePromoApplique.getDescription());
+            System.out.println("🎁 Code promo appliqué: " + code + " (-" + String.format("%.3f TND", montantReduction) + ")");
+            
+        } catch (SQLException e) {
+            showAlert("Erreur", e.getMessage());
+            codePromoApplique = null;
+            montantReduction = 0.0;
+            reductionLabel.setVisible(false);
+        }
+    }
+
+    private double calculerTotal() {
+        double total = 0.0;
+        if (panierItems != null) {
+            for (PanierItem item : panierItems) {
+                total += item.getTotal();
+            }
+        }
+        return total;
+    }
+
+    private void updateSummary() {
+        if (panierItems == null || panierItems.isEmpty()) {
+            itemCountLabel.setText("0");
+            totalLabel.setText("0,000 TND");
+            return;
+        }
+
+        // Calculer le total
+        double total = calculerTotal();
+        double totalFinal = total - montantReduction;
+
+        // Mettre à jour les labels
+        itemCountLabel.setText(String.valueOf(panierItems.size()));
+        totalLabel.setText(String.format("%.3f TND", totalFinal));
+        
+        System.out.println("📊 Résumé panier: " + panierItems.size() + " articles, Total: " + String.format("%.3f TND", totalFinal));
     }
 
     private void showAlert(String title, String message) {

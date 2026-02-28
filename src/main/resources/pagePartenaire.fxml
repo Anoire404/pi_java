@@ -29,9 +29,12 @@
 
                 <VBox prefHeight="278.0" prefWidth="195.0" spacing="15">
                     <Label styleClass="menu-header-white" text="MENU PARTENAIRE" />
-                    <Button mnemonicParsing="false" onAction="#showStatistiques" styleClass="menu-btn-white" text="📊 Mes Statistiques" />
                     <Button mnemonicParsing="false" onAction="#showeactivite" styleClass="menu-btn-white" text="📋 Gestion Activités" />
                     <Button mnemonicParsing="false" onAction="#showecomerce" styleClass="menu-btn-white" text="🛍️ Gestion E-commerce" />
+                    <Button mnemonicParsing="false" onAction="#showCategories" styleClass="menu-btn-white" text="📂 Catégories" />
+                    <Button mnemonicParsing="false" onAction="#showAttributs" styleClass="menu-btn-white" text="🎨 Attributs" />
+                    <Button mnemonicParsing="false" onAction="#showCodesPromo" styleClass="menu-btn-white" text="🎁 Codes Promo" />
+                    <Button mnemonicParsing="false" onAction="#showPaiements" styleClass="menu-btn-white" text="💳 Gestion Paiements" />
                     <Button mnemonicParsing="false" onAction="#showedestination" styleClass="menu-btn-white" text="🌍 Gestion Destinations" />
                     <Button mnemonicParsing="false" onAction="#showeavis" styleClass="menu-btn-white" text="⭐ Gestion Avis" />
                 </VBox>

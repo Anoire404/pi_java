@@ -93,7 +93,7 @@ public class MesCommandesController {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%.2f DH", item));
+                    setText(String.format("%.3f TND", item));
                 }
             }
         });
@@ -115,7 +115,7 @@ public class MesCommandesController {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%.2f DH", item));
+                    setText(String.format("%.3f TND", item));
                 }
             }
         });
@@ -127,7 +127,7 @@ public class MesCommandesController {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%.2f DH", item));
+                    setText(String.format("%.3f TND", item));
                 }
             }
         });
@@ -174,7 +174,7 @@ public class MesCommandesController {
                 List<commande> toutesCommandes = commandeService.afficher();
                 System.out.println("📊 DEBUG - Toutes les commandes dans la base:");
                 for (commande c : toutesCommandes) {
-                    System.out.println("  - Commande #" + c.getId() + " | Client: '" + c.getClientNom() + "' | Total: " + c.getTotal() + " DH");
+                    System.out.println("  - Commande #" + c.getId() + " | Client: '" + c.getClientNom() + "' | Total: " + c.getTotal() + " TND");
                 }
             } catch (Exception e) {
                 System.err.println("Erreur lors de l'affichage debug: " + e.getMessage());
@@ -206,7 +206,7 @@ public class MesCommandesController {
             detailsTable.setItems(detailsList);
 
             // Afficher le total
-            totalCommandeLabel.setText("Total: " + String.format("%.2f", commande.getTotal()) + " DH");
+            totalCommandeLabel.setText("Total: " + String.format("%.3f", commande.getTotal()) + " TND");
 
             // Afficher le conteneur des détails
             detailsContainer.setVisible(true);

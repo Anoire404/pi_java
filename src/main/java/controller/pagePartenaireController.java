@@ -27,11 +27,11 @@ public class pagePartenaireController {
     @FXML
     void showecomerce() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionProduits.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionProduitsVariants.fxml"));
             Parent page = loader.load();
             
             // Passer l'ID du partenaire au contrôleur
-            GestionProduitsController controller = loader.getController();
+            GestionProduitsVariantsController controller = loader.getController();
             if (currentUser != null) {
                 controller.setPartenaireId(currentUser.getId());
             }
@@ -43,7 +43,7 @@ public class pagePartenaireController {
             AnchorPane.setRightAnchor(page, 0.0);
             
         } catch (IOException e) {
-            System.out.println("❌ Impossible de charger GestionProduits");
+            System.out.println("❌ Impossible de charger GestionProduitsVariants");
             e.printStackTrace();
         }
     }
@@ -64,13 +64,23 @@ public class pagePartenaireController {
     }
     
     @FXML
-    void showStatistiques() {
+    void showCategories() {
+        loadPage("GestionCategories.fxml");
+    }
+    
+    @FXML
+    void showAttributs() {
+        loadPage("GestionAttributs.fxml");
+    }
+    
+    @FXML
+    void showCodesPromo() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/StatistiquesPartenaire.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionCodesPromo.fxml"));
             Parent page = loader.load();
             
-            // Passer l'utilisateur au contrôleur des statistiques
-            StatistiquesPartenaireController controller = loader.getController();
+            // Passer l'utilisateur au contrôleur
+            GestionCodesPromoController controller = loader.getController();
             if (currentUser != null) {
                 controller.setUser(currentUser);
             }
@@ -81,11 +91,16 @@ public class pagePartenaireController {
             AnchorPane.setLeftAnchor(page, 0.0);
             AnchorPane.setRightAnchor(page, 0.0);
             
-            System.out.println("✅ Statistiques partenaire chargées");
+            System.out.println("✅ Gestion codes promo chargée");
         } catch (IOException e) {
-            System.out.println("❌ Impossible de charger les statistiques");
+            System.out.println("❌ Erreur chargement codes promo: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+    
+    @FXML
+    void showPaiements() {
+        loadPage("GestionPaiements.fxml");
     }
     
     @FXML

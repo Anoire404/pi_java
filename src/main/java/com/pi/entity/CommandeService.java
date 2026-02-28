@@ -55,6 +55,19 @@ public class CommandeService implements icruda<commande> {
         st.executeUpdate();
     }
 
+    // 3b. MODIFIER avec objet commande
+    public void modifierCommande(commande commande) throws SQLException {
+        String sql = "UPDATE commande SET client_nom = ?, date_commande = ?, total = ?, statut = ? WHERE id = ?";
+        PreparedStatement st = con.prepareStatement(sql);
+        st.setString(1, commande.getClientNom());
+        st.setDate(2, new java.sql.Date(commande.getDateCommande().getTime()));
+        st.setDouble(3, commande.getTotal());
+        st.setString(4, commande.getStatut());
+        st.setInt(5, commande.getId());
+        st.executeUpdate();
+        System.out.println("✅ Commande #" + commande.getId() + " modifiée - Statut: " + commande.getStatut());
+    }
+
     // 4. AFFICHER toutes
     @Override
     public List<commande> afficher() throws SQLException {
