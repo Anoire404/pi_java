@@ -1,13 +1,10 @@
-/*package com.pi;
+package com.pi;
 
-import com.pi.entities.activite;
-import com.pi.entities.Candidatureactivite;
+import com.pi.entities.Activite;
 
 import com.pi.entities.user;
 //import com.pi.entity.ActiviteService;
 
-import com.pi.entity.CandidatureService;
-import com.pi.entity.ChatService;
 import com.pi.entity.userservice;
 import com.pi.utils.mydatabase;
 
@@ -16,11 +13,9 @@ import java.time.LocalDateTime;
 
 public class Main {
     public static void main(String[] args) {
-        userservice user = new userservice();
+       /* userservice user = new userservice();
         int activiteIdToUpdate = 1;
         //ActiviteService activiteService = new ActiviteService();
-        CandidatureService candidatureService = new CandidatureService();
-        ChatService chatService = new ChatService();
         try {
            // user.ajouter(new user("Douiri","anouerdouiri7050@gmail.com","Anouer"));
            // user.supprimer(1);
@@ -98,5 +93,5 @@ public class Main {
         }catch (Exception e) {
             System.out.println("❌ Erreur dans Main : " + e.getMessage());
             e.printStackTrace();
-        }
-}}*/
+        }*/
+}}
