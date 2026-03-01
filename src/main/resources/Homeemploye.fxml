@@ -15,7 +15,8 @@
             <Text styleClass="logo-top-white" text="NEXORA" />
             <Text styleClass="version-top-white" text="• Espace Employé" />
             <Region HBox.hgrow="ALWAYS" />
-            <Button styleClass="btn-back" text="← Retour" />
+            <Button fx:id="deconnexionBtn" text="Déconnexion"
+                    style="-fx-background-color: #DC2626; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 8 16;"/>
         </HBox>
     </top>
 
@@ -23,18 +24,18 @@
     <left>
         <VBox spacing="8" styleClass="menu-white" prefWidth="240">
             <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
-            
+
             <Label text="MENU PRINCIPAL" styleClass="menu-header-white">
                 <padding><Insets bottom="12"/></padding>
             </Label>
-            
+
             <Button mnemonicParsing="false" onAction="#showeactivite" styleClass="menu-btn-white" text="📅 Gestion Activités" prefWidth="Infinity" />
             <Button mnemonicParsing="false" onAction="#showecomerce" styleClass="menu-btn-white" text="🛒 Gestion E-commerce" prefWidth="Infinity" />
             <Button mnemonicParsing="false" onAction="#showedestination" styleClass="menu-btn-white" text="🌍 Gestion Destinations" prefWidth="Infinity" />
             <Button mnemonicParsing="false" onAction="#showeavis" styleClass="menu-btn-white" text="⭐ Gestion Avis" prefWidth="Infinity" />
-            
+
             <Region VBox.vgrow="ALWAYS" />
-            
+
             <VBox styleClass="info-white" spacing="8">
                 <Label text="INFORMATIONS" styleClass="info-header-white" />
                 <Label text="Gérez toutes les fonctionnalités" styleClass="info-line-white" wrapText="true" />

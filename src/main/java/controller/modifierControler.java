@@ -45,6 +45,12 @@ public class modifierControler {
 
         try {
 
+            // Vérification champ numéro
+            if (!nummodif.getText().matches("\\d+")) {
+                System.out.println("Le numéro doit être un nombre !");
+                return;
+            }
+
             userActuel.setName(nommodif.getText());
             userActuel.setPrenom(prenommodif.getText());
             userActuel.setEmail(emailmodif.getText());
@@ -57,12 +63,15 @@ public class modifierControler {
             Parent root = loader.load();
 
             LoginController lc = loader.getController();
-            lc.afficherUsers(); // refresh table
+            lc.afficherUsers();
 
             nommodif.getScene().setRoot(root);
 
+        } catch (NumberFormatException e) {
+            System.out.println("Erreur : numéro invalide !");
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 }

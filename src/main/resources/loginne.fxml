@@ -23,35 +23,47 @@
     <!-- MAIN CONTENT -->
     <center>
         <HBox alignment="CENTER" style="-fx-background-color: #F8FAFC;">
-            
             <VBox spacing="24" styleClass="panel-white" prefWidth="450" alignment="CENTER">
                 <padding><Insets top="48" right="48" bottom="48" left="48"/></padding>
-                
+
                 <VBox alignment="CENTER" spacing="8">
                     <Text text="CONNEXION" styleClass="page-title" />
                     <Label text="Connectez-vous à votre compte" style="-fx-text-fill: #6B7280; -fx-font-size: 14px;" />
                 </VBox>
-                
+
                 <VBox spacing="20" prefWidth="350">
                     <padding><Insets top="24"/></padding>
-                    
+
                     <VBox spacing="12">
                         <Label text="Email" styleClass="field-label-white" />
                         <TextField fx:id="emailL" styleClass="field-white-simple" promptText="votre@email.com" />
                     </VBox>
-                    
+
                     <VBox spacing="12">
                         <Label text="Mot de passe" styleClass="field-label-white" />
-                        <TextField fx:id="motp" styleClass="field-white-simple" promptText="••••••••" />
+
+                        <!-- HBox pour mettre le champ et le bouton dans la même ligne -->
+                        <HBox alignment="CENTER_LEFT">
+                            <!-- PasswordField caché -->
+                            <PasswordField fx:id="motpHidden" styleClass="field-white-simple" promptText="••••••••" HBox.hgrow="ALWAYS"/>
+
+                            <!-- TextField pour afficher le mot de passe -->
+                            <TextField fx:id="motpVisible" styleClass="field-white-simple" promptText="••••••••" visible="false" managed="false" HBox.hgrow="ALWAYS"/>
+
+                            <!-- Bouton œil à l'intérieur du HBox -->
+                            <Button fx:id="showButton" text="👁" style="-fx-background-color: transparent; -fx-font-size: 16px;" />
+                        </HBox>
                     </VBox>
-                    
+
                     <Button onAction="#login" styleClass="btn-violet" text="Se connecter" prefWidth="Infinity">
                         <padding><Insets top="14" right="24" bottom="14" left="24"/></padding>
                     </Button>
+                    <Button text="Créer un compte" onAction="#goToInscription"/>
+                    <Button text="Mot de passe oublié ?"   onAction="#openForgotPassword"/>
+                    <Button text="Login Fingerprint" />
                 </VBox>
-                
+
             </VBox>
-            
         </HBox>
     </center>
 

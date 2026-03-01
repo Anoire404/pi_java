@@ -4,6 +4,7 @@ import com.pi.entities.user;
 import com.pi.entities.Product;
 import com.pi.entity.ProductService;
 import com.pi.entity.PanierService;
+import com.pi.utils.SessionManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -25,6 +26,8 @@ public class DashboardClientController {
 
     public void setUser(user user) {
         this.currentUser = user;
+        SessionManager.setCurrentUser(user);  // Stocker dans la session
+        SessionManager.setCurrentClientId(user.getId());  // Stocker l'ID client
         welcomeLabel.setText("Bienvenue, " + user.getPrenom() + " " + user.getName());
         showCatalogue();  // ✅ Affiche le catalogue automatiquement
     }
@@ -44,6 +47,26 @@ public class DashboardClientController {
         } catch (IOException e) {
             e.printStackTrace();
             showAlert("Erreur", "Impossible de charger le catalogue: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void showActivites() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ActivitesClient.fxml"));
+            Parent view = loader.load();
+
+            ActivitesClientController controller = loader.getController();
+            if (currentUser != null) {
+                controller.setClientId(currentUser.getId());
+            }
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger les activités: " + e.getMessage());
         }
     }
 
@@ -84,9 +107,52 @@ public class DashboardClientController {
     }
 
     @FXML
+    public void showDestinations() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/DestinationView.fxml"));
+            Parent view = loader.load();
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger les destinations: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void showAvis() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/AvisCommentaire.fxml"));
+            Parent view = loader.load();
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger les avis: " + e.getMessage());
+        }
+    }
+    @FXML
+    public void showdemandeparticiper() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Paricipants.fxml"));
+            Parent view = loader.load();
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger les participant: " + e.getMessage());
+        }
+    }
+    @FXML
     public void handleLogout() {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/login.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource("/loginne.fxml"));
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();
             stage.setScene(new Scene(root));
             stage.setTitle("Connexion");

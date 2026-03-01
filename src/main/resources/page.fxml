@@ -31,6 +31,7 @@
                     <Button mnemonicParsing="false" onAction="#showecomerce" styleClass="menu-btn-white" text="gestione E-commerce" />
                     <Button mnemonicParsing="false" onAction="#showReclamation" styleClass="menu-btn-white" text="gestion Destination" />
                     <Button mnemonicParsing="false" onAction="#showReclamation" styleClass="menu-btn-white" text="gestion Avis " />
+                    <Button mnemonicParsing="false" onAction="#showereclamatione" styleClass="menu-btn-white" text="gestion reclamatione " />
                 </VBox>
             </VBox>
         </left>
