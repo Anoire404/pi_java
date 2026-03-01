@@ -26,12 +26,16 @@ public class pageController {
     
     @FXML
     void showeactivite() {
-        loadPage("activite.fxml");
+        loadPage("GestionActivitesPartenaire.fxml");
     }
     
     @FXML
     void showedestination() {
         loadPage("DestinationView.fxml");
+    }
+    @FXML
+    void showereclamatione() {
+        loadPage("reclamatione.fxml");
     }
 
     @FXML

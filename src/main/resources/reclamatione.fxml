@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="15"
+      xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controller.reclamationController"
+      alignment="TOP_CENTER"
+      prefWidth="800"
+      prefHeight="700">
+
+    <!-- TABLE ACTIVITES -->
+    <Label text="Mes Activités Rejointes"
+           style="-fx-font-size:18px; -fx-font-weight:bold;" />
+
+    <TableView fx:id="tableActivites" prefHeight="200">
+        <columns>
+            <TableColumn fx:id="colNom" text="Nom" prefWidth="200"/>
+            <TableColumn fx:id="colLieu" text="Lieu" prefWidth="200"/>
+            <TableColumn fx:id="colActionActivite" text="Action" prefWidth="200"/>
+        </columns>
+    </TableView>
+
+    <!-- ZONE AJOUT RECLAMATION (CACHÉE AU DEBUT) -->
+    <VBox fx:id="zoneAjout" visible="false" spacing="10">
+        <Label text="Ecrire votre réclamation :" />
+        <TextArea fx:id="txtDescription" prefHeight="80"/>
+        <Button text="Ajouter Réclamation" onAction="#ajouterReclamation"/>
+    </VBox>
+
+    <!-- BOUTON AFFICHER RECLAMATIONS -->
+    <Button text="Afficher mes réclamations"
+            onAction="#afficherMesReclamations"/>
+
+    <!-- TABLE RECLAMATIONS -->
+    <TableView fx:id="tableReclamations" prefHeight="200">
+        <columns>
+            <TableColumn fx:id="colActiviteRec" text="Activité" prefWidth="200"/>
+            <TableColumn fx:id="colDescriptionRec" text="Description" prefWidth="300"/>
+            <TableColumn fx:id="colStatutRec" text="Statut" prefWidth="150"/>
+            <TableColumn fx:id="colActionRec" text="Action" prefWidth="150"/>
+        </columns>
+    </TableView>
+
+</VBox>

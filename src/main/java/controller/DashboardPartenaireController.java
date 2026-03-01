@@ -3,6 +3,7 @@ package controller;
 import com.pi.entities.user;
 import com.pi.entities.Partenaire;
 import com.pi.entity.PartenaireService;
+import com.pi.utils.SessionManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -25,11 +26,13 @@ public class DashboardPartenaireController {
     public void setUser(user user) {
         System.out.println("✅ DashboardPartenaire.setUser() - User reçu: " + user.getEmail());
         this.currentUser = user;
+        SessionManager.setCurrentUser(user);  // Stocker dans la session
 
         try {
             Partenaire partenaire = partenaireService.getByUserId(user.getId());
             if (partenaire != null) {
                 this.partenaireId = partenaire.getId();
+                SessionManager.setCurrentPartenaireId(this.partenaireId);  // Stocker l'ID partenaire
                 System.out.println("✅ Partenaire ID trouvé: " + partenaireId);
                 welcomeLabel.setText("Bienvenue, " + partenaire.getResponsableNom() + " (" + partenaire.getNomEntreprise() + ")");
                 showGestionProduits();
@@ -62,7 +65,7 @@ public class DashboardPartenaireController {
     @FXML
     public void handleLogout() {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/login.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource("/loginne.fxml"));
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();
             stage.setScene(new Scene(root));
             stage.setTitle("Connexion");
