@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.pi.Controllers.DestinationController">
@@ -9,25 +10,29 @@
     <!-- TOP BAR -->
     <top>
         <Label text="Travel Management System"
-               styleClass="title"/>
+               styleClass="title"
+               BorderPane.alignment="CENTER"/>
     </top>
 
     <!-- LEFT FORM -->
     <left>
         <VBox spacing="10" styleClass="form-container">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
 
             <TextField fx:id="nomField" promptText="Nom"/>
             <TextField fx:id="descriptionField" promptText="Description"/>
             <TextField fx:id="localisationField" promptText="Localisation"/>
-            <TextField fx:id="statutField" promptText="Statut (Disponible / Complet)"/>
+            <ComboBox fx:id="statutField" promptText="Sélectionner le statut"/>
+
             <HBox spacing="5">
                 <TextField fx:id="imagesField"
                            promptText="Image sélectionnée"
                            editable="false"/>
                 <Button text="Choisir Image"
-                        onAction="#choisirImage"/>
+                        onAction="#choisirImage1"/>
             </HBox>
-
 
             <Button fx:id="btnAjouter"
                     text="Ajouter Destination"
@@ -39,24 +44,38 @@
                     onAction="#modifierDestination"
                     visible="false"
                     styleClass="btn-warning"/>
-
         </VBox>
     </left>
 
-    <!-- CENTER TABLE -->
+    <!-- CENTER TABLE + SEARCH -->
     <center>
-        <TableView fx:id="tableView">
-            <columns>
-                <TableColumn fx:id="colId" text="ID"/>
-                <TableColumn fx:id="colNom" text="Nom"/>
-                <TableColumn fx:id="colDescription" text="Description"/>
-                <TableColumn fx:id="colLocalisation" text="Localisation"/>
-                <TableColumn fx:id="colStatut" text="Statut"/>
-                <TableColumn fx:id="colImages" text="Images"/>
-                <TableColumn fx:id="colActions" text="Actions"/>
-            </columns>
-        </TableView>
-    </center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
 
+            <!-- BARRE DE RECHERCHE -->
+            <HBox spacing="5" alignment="CENTER_LEFT">
+                <Label text="Recherche par localisation:"/>
+                <TextField fx:id="searchField" promptText="Tapez la localisation..."/>
+            </HBox>
+
+            <!-- TABLE -->
+            <TableView fx:id="tableView">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID"/>
+                    <TableColumn fx:id="colNom" text="Nom"/>
+                    <TableColumn fx:id="colDescription" text="Description"/>
+                    <TableColumn fx:id="colLocalisation" text="Localisation"/>
+                    <TableColumn fx:id="colStatut" text="Statut"/>
+                    <TableColumn fx:id="colImages" text="Images"/>
+                    <TableColumn fx:id="colActions" text="Actions"/>
+
+
+                </columns>
+            </TableView>
+            <Pagination fx:id="pagination" pageCount="1"/>
+        </VBox>
+    </center>
 
 </BorderPane>

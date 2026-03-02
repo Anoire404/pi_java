@@ -2,14 +2,31 @@ package com.pi.Controllers;
 
 import com.pi.entities.Destination;
 import com.pi.entity.DestinationService;
+import com.pi.entity.GoogleDriveService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.Callback;
+
+
+import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView;
+import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
+
+
+import java.awt.event.ActionEvent;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import javafx.geometry.Side;
 
 
 import javafx.scene.image.Image;
@@ -28,8 +45,10 @@ public class DestinationController {
     @FXML private TextField nomField;
     @FXML private TextField descriptionField;
     @FXML private TextField localisationField;
-    @FXML private TextField statutField;
+   // @FXML private TextField statutField;
     @FXML private TextField imagesField; // images séparées par virgule
+    @FXML
+    private ComboBox<String> statutField;
 
     @FXML private TableView<Destination> tableView;
     @FXML private TableColumn<Destination, Integer> colId;
@@ -43,7 +62,8 @@ public class DestinationController {
     @FXML private TableColumn<Destination, Void> colActions;
 
 
-
+    @FXML
+    private TextField searchField;
 
 
     @FXML private Button btnAjouter;
@@ -54,8 +74,17 @@ public class DestinationController {
 
     private Integer selectedId = null;
 
+
+    @FXML
+    private Pagination pagination;
+
+    private static final int ROWS_PER_PAGE = 10;
+    private ObservableList<Destination> masterData;
+
     @FXML
     public void initialize() {
+        // Initialiser le ComboBox
+        statutField.getItems().addAll("Disponible", "Complet");
 
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colNom.setCellValueFactory(new PropertyValueFactory<>("nom"));
@@ -75,34 +104,39 @@ public class DestinationController {
 
         colImages.setCellFactory(column -> new TableCell<Destination, String>() {
 
-            private final ImageView imageView = new ImageView();
-
-            {
-                imageView.setFitWidth(80);
-                imageView.setFitHeight(60);
-                imageView.setPreserveRatio(true);
-            }
+            private final HBox hbox = new HBox(5); // pour plusieurs images
+            private final int imageWidth = 100;
+            private final int imageHeight = 70;
 
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
 
-                if (empty) {
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
                     setGraphic(null);
                 } else {
-                    Destination destination = getTableView().getItems().get(getIndex());
+                    hbox.getChildren().clear();
 
-                    if (destination.getImages() != null && !destination.getImages().isEmpty()) {
+                    Destination destination = (Destination) getTableRow().getItem();
+                    List<String> images = destination.getImages();
 
-                        String imagePath = destination.getImages().get(0);
-
-                        Image image = new Image("file:" + imagePath, true);
-                        imageView.setImage(image);
-
-                        setGraphic(imageView);
-                    } else {
-                        setGraphic(null);
+                    if (images != null && !images.isEmpty()) {
+                        for (String imageUrl : images) {
+                            try {
+                                // charger directement depuis l'URL
+                                ImageView imageView = new ImageView(new Image(imageUrl, imageWidth, imageHeight, true, true, true));
+                                imageView.setPreserveRatio(true);
+                                hbox.getChildren().add(imageView);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                                // si l'image échoue, mettre une image par défaut
+                                ImageView placeholder = new ImageView(new Image("file:src/main/resources/icons/image_placeholder.png", imageWidth, imageHeight, true, true, true));
+                                hbox.getChildren().add(placeholder);
+                            }
+                        }
                     }
+
+                    setGraphic(hbox);
                 }
             }
         });
@@ -111,14 +145,140 @@ public class DestinationController {
         addButtonToTable();
         loadDestinations();
 
-        TextField[] champs = {nomField, descriptionField, localisationField, statutField, imagesField};
-        for (TextField champ : champs) {
+        // TextFields classiques
+        TextField[] textFields = {nomField, descriptionField, localisationField, imagesField};
+
+// ComboBox
+        ComboBox<String>[] comboBoxes = new ComboBox[]{statutField};
+
+// Pour TextFields : écoute des changements
+        for (TextField champ : textFields) {
             champ.textProperty().addListener((obs, oldText, newText) -> {
                 if (!newText.isEmpty()) {
                     champ.setStyle(null); // supprime le rouge quand le champ est rempli
                 }
             });
         }
+
+// Pour ComboBox : écoute de la sélection
+        for (ComboBox<String> combo : comboBoxes) {
+            combo.valueProperty().addListener((obs, oldValue, newValue) -> {
+                if (newValue != null && !newValue.isEmpty()) {
+                    combo.setStyle(null); // supprime le rouge quand une valeur est choisie
+                }
+            });
+        }
+
+
+
+
+//autocomplete
+        ContextMenu suggestionsMenu = new ContextMenu();
+
+        localisationField.textProperty().addListener((obs, oldText, newText) -> {
+
+            if (newText.length() < 3) {
+                suggestionsMenu.hide();
+                return;
+            }
+
+            List<String> suggestions = searchLocation(newText);
+
+            if (suggestions.isEmpty()) {
+                suggestionsMenu.hide();
+                return;
+            }
+
+            suggestionsMenu.getItems().clear();
+
+            for (String result : suggestions) {
+                MenuItem item = new MenuItem(result);
+
+                item.setOnAction(e -> {
+                    localisationField.setText(result);
+                    suggestionsMenu.hide();
+                });
+
+                suggestionsMenu.getItems().add(item);
+            }
+
+            suggestionsMenu.show(localisationField,
+                    Side.BOTTOM, 0, 0);
+        });
+
+
+
+
+        // ======================= BARRE DE RECHERCHE =======================
+        searchField.textProperty().addListener((obs, oldText, newText) -> {
+            filterDestinations(newText);
+        });
+        masterData = FXCollections.observableArrayList(service.readAll());
+
+        int pageCount = (int) Math.ceil((double) masterData.size() / ROWS_PER_PAGE);
+        pagination.setPageCount(pageCount);
+        pagination.setCurrentPageIndex(0);
+
+        pagination.setPageFactory(this::createPage);
+
+
+
+        colNom.setSortable(true);
+        colDescription.setSortable(true);
+        colLocalisation.setSortable(true);
+        colStatut.setSortable(true);
+
+
+        // Lier colonnes avec modèle
+        colNom.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(data.getValue().getNom()));
+        colDescription.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(data.getValue().getDescription()));
+        colLocalisation.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(data.getValue().getLocalisation()));
+        colStatut.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(data.getValue().getStatut()));
+
+        // Charger les données
+        loadDestinations();
+        pagination.setPageFactory(this::createPage);
+
+        // Recherche dynamique
+        searchField.textProperty().addListener((obs, oldValue, newValue) -> filterDestinations(newValue));
+
+    }
+
+
+    private Node createPage(int pageIndex) {
+
+        int fromIndex = pageIndex * ROWS_PER_PAGE;
+        int toIndex = Math.min(fromIndex + ROWS_PER_PAGE, masterData.size());
+
+        tableView.setItems(FXCollections.observableArrayList(
+                masterData.subList(fromIndex, toIndex)));
+
+        return new VBox(tableView);
+    }
+
+    // Méthode pour filtrer la liste par localisation
+    private void filterDestinations(String query) {
+        if (query == null || query.isEmpty()) {
+            tableView.setItems(destinationsList); // pas de filtre
+            return;
+        }
+
+        String lowerCaseQuery = query.toLowerCase();
+
+        ObservableList<Destination> filteredList = FXCollections.observableArrayList();
+
+        for (Destination d : destinationsList) {
+            if (d.getLocalisation() != null && d.getLocalisation().toLowerCase().startsWith(lowerCaseQuery)) {
+                filteredList.add(d);
+            }
+        }
+
+        tableView.setItems(filteredList);
+
 
     }
 
@@ -135,24 +295,31 @@ public class DestinationController {
 
 
 //ce ci pour controle de saisie
-    private boolean validerChamps() {
-        if (nomField.getText().isEmpty() ||
-                descriptionField.getText().isEmpty() ||
-                localisationField.getText().isEmpty() ||
-                statutField.getText().isEmpty() ||
-                imagesField.getText().isEmpty()) {
+private boolean validerChamps() {
+    if (nomField.getText().isEmpty() ||
+            descriptionField.getText().isEmpty() ||
+            localisationField.getText().isEmpty() ||
+            statutField.getValue() == null || statutField.getValue().isEmpty() ||
+            imagesField.getText().isEmpty()) {
 
-            showAlert("Champs manquants", "Veuillez remplir tous les champs avant de continuer !");
-            return false;
-        }
-        return true;
+        showAlert("Champs manquants", "Veuillez remplir tous les champs avant de continuer !");
+        return false;
     }
+    return true;
+}
 //ce ci pour le champs vide rouge
     private boolean validerChampsAvecStyle() {
         boolean valide = true;
 
         // Liste de tous les champs à valider
-        TextField[] champs = {nomField, descriptionField, localisationField, statutField, imagesField};
+        TextField[] champs = {nomField, descriptionField, localisationField, imagesField};
+
+        if (statutField.getValue() == null || statutField.getValue().isEmpty()) {
+            statutField.setStyle("-fx-border-color: red; -fx-border-width: 2px;");
+            valide = false;
+        } else {
+            statutField.setStyle(null);
+        }
 
         for (TextField champ : champs) {
             if (champ.getText().isEmpty()) {
@@ -191,7 +358,7 @@ public class DestinationController {
                     nomField.getText(),
                     descriptionField.getText(),
                     localisationField.getText(),
-                    statutField.getText(),
+                    statutField.getValue(),
                     imagesList
             );
 
@@ -225,7 +392,7 @@ public class DestinationController {
                     nomField.getText(),
                     descriptionField.getText(),
                     localisationField.getText(),
-                    statutField.getText(),
+                    statutField.getValue(),
                     imagesList
             );
 
@@ -251,12 +418,41 @@ public class DestinationController {
 
         Callback<TableColumn<Destination, Void>, TableCell<Destination, Void>> cellFactory = param -> new TableCell<>() {
 
-            private final Button btnModifier = new Button("Modifier");
-            private final Button btnSupprimer = new Button("Supprimer");
+            // icônes
+            private final ImageView iconEdit = new ImageView(new Image("file:src/main/resources/icons/edit.png"));
+            private final ImageView iconDelete = new ImageView(new Image("file:src/main/resources/icons/delete.png"));
+
+            // boutons avec icônes
+            private final Button btnModifier = new Button("", iconEdit);
+            private final Button btnSupprimer = new Button("", iconDelete);
 
             {
-                btnModifier.setOnAction(event -> {
+                // ajustement taille icône
+                iconEdit.setFitWidth(20);
+                iconEdit.setFitHeight(20);
+                iconEdit.setPreserveRatio(true);
 
+                iconDelete.setFitWidth(30);
+                iconDelete.setFitHeight(30);
+                iconDelete.setPreserveRatio(true);
+
+                // bouton transparent
+                btnModifier.setStyle("-fx-background-color: transparent;");
+                btnSupprimer.setStyle("-fx-background-color: transparent;");
+
+                // tooltip
+                btnModifier.setTooltip(new Tooltip("Modifier cette destination"));
+                btnSupprimer.setTooltip(new Tooltip("Supprimer cette destination"));
+
+                // effet hover : change légèrement l'opacité
+                btnModifier.setOnMouseEntered(e -> btnModifier.setOpacity(0.7));
+                btnModifier.setOnMouseExited(e -> btnModifier.setOpacity(1.0));
+
+                btnSupprimer.setOnMouseEntered(e -> btnSupprimer.setOpacity(0.7));
+                btnSupprimer.setOnMouseExited(e -> btnSupprimer.setOpacity(1.0));
+
+                // action modifier
+                btnModifier.setOnAction(event -> {
                     Destination d = getTableView().getItems().get(getIndex());
 
                     selectedId = d.getId();
@@ -264,7 +460,7 @@ public class DestinationController {
                     nomField.setText(d.getNom());
                     descriptionField.setText(d.getDescription());
                     localisationField.setText(d.getLocalisation());
-                    statutField.setText(d.getStatut());
+                    statutField.setValue(d.getStatut()); // <- ici on utilise setValue
 
                     if (d.getImages() != null) {
                         imagesField.setText(String.join(",", d.getImages()));
@@ -274,16 +470,27 @@ public class DestinationController {
                     btnModifierDest.setVisible(true);
                 });
 
+                // action supprimer avec confirmation
                 btnSupprimer.setOnAction(event -> {
                     Destination d = getTableView().getItems().get(getIndex());
-                    try {
-                        service.supprimer(d.getId());
-                        showAlert("Succès", "Destination supprimée");
-                        loadDestinations();
-                        clearFields();
-                    } catch (SQLException e) {
-                        showAlert("Erreur DB", e.getMessage());
-                    }
+
+                    Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
+                    confirmationAlert.setTitle("Confirmation de suppression");
+                    confirmationAlert.setHeaderText("Voulez-vous vraiment supprimer cette destination ?");
+                    confirmationAlert.setContentText(d.getNom());
+
+                    confirmationAlert.showAndWait().ifPresent(response -> {
+                        if (response == ButtonType.OK) {
+                            try {
+                                service.supprimer(d.getId());
+                                showAlert("Succès", "Destination supprimée");
+                                loadDestinations();
+                                clearFields();
+                            } catch (SQLException e) {
+                                showAlert("Erreur DB", e.getMessage());
+                            }
+                        }
+                    });
                 });
             }
 
@@ -307,7 +514,7 @@ public class DestinationController {
         nomField.clear();
         descriptionField.clear();
         localisationField.clear();
-        statutField.clear();
+        statutField.setValue(null); // ← pour ComboBox
         imagesField.clear();
     }
 
@@ -337,5 +544,99 @@ public class DestinationController {
             imagesField.setText(file.getAbsolutePath());
         }
     }
+
+
+
+    private List<String> searchLocation(String query) {
+
+        List<String> results = new ArrayList<>();
+
+        try {
+            String urlString = "https://nominatim.openstreetmap.org/search?q="
+                    + query.replace(" ", "%20")
+                    + "&format=json&limit=5";
+
+            URL url = new URL(urlString);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", "JavaFX App");
+
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream())
+            );
+
+            StringBuilder response = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+
+            reader.close();
+
+            JSONArray jsonArray = new JSONArray(response.toString());
+
+            for (int i = 0; i < jsonArray.length(); i++) {
+                JSONObject obj = jsonArray.getJSONObject(i);
+                results.add(obj.getString("display_name"));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return results;
+    }
+
+
+
+
+
+
+    private String generateDescription(String city, String country, String type) {
+        switch (type) {
+            case "capital":
+                return city + " est la capitale de " + country +
+                        ", connue pour son importance politique, culturelle et touristique.";
+            case "city":
+                return city + " est une grande ville située en " + country +
+                        ", appréciée pour son patrimoine, son dynamisme et ses attractions.";
+            case "town":
+                return city + " est une charmante ville de " + country +
+                        ", réputée pour son authenticité et son cadre agréable.";
+            default:
+                return city + " est une destination située en " + country +
+                        ", offrant un mélange unique de culture et de paysages.";
+        }
+    }
+
+
+
+    @FXML
+    private void choisirImage1(javafx.event.ActionEvent event) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Choisir une image");
+
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg")
+        );
+
+        File file = fileChooser.showOpenDialog(null);
+
+        if (file != null) {
+            try {
+                // Upload sur Google Drive
+                String imageUrl = GoogleDriveService.uploadFile(file);
+                // Stocker l'URL dans le champ
+                imagesField.setText(imageUrl);
+                System.out.println("Upload OK : " + imageUrl);
+            } catch (Exception e) {
+                e.printStackTrace();
+                showAlert("Erreur Upload", e.getMessage());
+            }
+        }
+    }
+
 
 }
