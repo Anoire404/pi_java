@@ -65,12 +65,21 @@ public class mydatabase {
                 + ")";
 
 
+        String sql_images = "CREATE TABLE IF NOT EXISTS images ("
+                + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "url TEXT NOT NULL, "
+                + "destination_id INT, "
+                + "FOREIGN KEY (destination_id) REFERENCES destination(id) ON DELETE CASCADE"
+                + ")";
+
+
+
         try {
             Statement st = connection.createStatement();
             st.executeUpdate(sql_destination);
             st.executeUpdate(sql_partenaire);
             st.executeUpdate(sql_activites);
-            st.executeUpdate(sql_conversation);
+            st.executeUpdate(sql_images);
             st.close();
             System.out.println("Les tables sont crees verified/created successfully");
         } catch (SQLException e) {

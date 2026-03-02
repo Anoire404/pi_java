@@ -10,7 +10,15 @@ public class Destination {
     private String localisation;
     private String statut;
     private List<String> images;
+    private List<String> images1;
 
+    public List<String> getImages1() {
+        return images1;
+    }
+
+    public void setImages1(List<String> images1) {
+        this.images1 = images1;
+    }
 
     public Integer getId() {
         return id;
