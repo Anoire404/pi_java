@@ -14,20 +14,13 @@
                BorderPane.alignment="CENTER"/>
     </top>
 
-<<<<<<< HEAD
     <!-- CENTER -->
     <center>
         <VBox spacing="10">
-=======
-    <!-- LEFT FORM -->
-    <left>
-        <VBox spacing="10" styleClass="form-container">
->>>>>>> d992fba7d570c31d3c95eeae201a757f1f91cfca
             <padding>
                 <Insets top="10" right="10" bottom="10" left="10"/>
             </padding>
 
-<<<<<<< HEAD
             <!-- SEARCH + ADD BUTTON -->
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="Recherche par localisation:"/>
@@ -37,7 +30,6 @@
                         fx:id="btnGoToAdd"
                         onAction="#goToAddPage"
                         style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
-                <Button text="🔄 Reload" onAction="#reloadTable" />
             </HBox>
 
             <!-- TABLE -->
@@ -55,63 +47,6 @@
 
             <Pagination fx:id="pagination" pageCount="1"/>
         </VBox>
-=======
-            <TextField fx:id="nomField" promptText="Nom"/>
-            <TextField fx:id="descriptionField" promptText="Description"/>
-            <TextField fx:id="localisationField" promptText="Localisation"/>
-            <ComboBox fx:id="statutField" promptText="Sélectionner le statut"/>
-
-            <HBox spacing="5">
-                <TextField fx:id="imagesField"
-                           promptText="Image sélectionnée"
-                           editable="false"/>
-                <Button text="Choisir Image"
-                        onAction="#choisirImage1"/>
-            </HBox>
-
-            <Button fx:id="btnAjouter"
-                    text="Ajouter Destination"
-                    onAction="#ajouterDestination"
-                    styleClass="btn-primary"/>
-
-            <Button fx:id="btnModifierDest"
-                    text="Modifier Destination"
-                    onAction="#modifierDestination"
-                    visible="false"
-                    styleClass="btn-warning"/>
-        </VBox>
-    </left>
-
-    <!-- CENTER TABLE + SEARCH -->
-    <center>
-        <VBox spacing="10">
-            <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
-
-            <!-- BARRE DE RECHERCHE -->
-            <HBox spacing="5" alignment="CENTER_LEFT">
-                <Label text="Recherche par localisation:"/>
-                <TextField fx:id="searchField" promptText="Tapez la localisation..."/>
-            </HBox>
-
-            <!-- TABLE -->
-            <TableView fx:id="tableView">
-                <columns>
-                    <TableColumn fx:id="colId" text="ID"/>
-                    <TableColumn fx:id="colNom" text="Nom"/>
-                    <TableColumn fx:id="colDescription" text="Description"/>
-                    <TableColumn fx:id="colLocalisation" text="Localisation"/>
-                    <TableColumn fx:id="colStatut" text="Statut"/>
-                    <TableColumn fx:id="colImages" text="Images"/>
-                    <TableColumn fx:id="colActions" text="Actions"/>
-
-
-                </columns>
-            </TableView>
-            <Pagination fx:id="pagination" pageCount="1"/>
-        </VBox>
->>>>>>> d992fba7d570c31d3c95eeae201a757f1f91cfca
     </center>
 
 </BorderPane>
