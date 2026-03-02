@@ -85,6 +85,10 @@ public class DestinationController {
     private static final int ROWS_PER_PAGE = 10;
     private ObservableList<Destination> masterData;
 
+
+
+
+
     @FXML
     public void initialize() {
 
@@ -711,6 +715,23 @@ private boolean validerChamps() {
 
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+
+    @FXML
+    private void reloadTable() {
+        try {
+            ObservableList<Destination> list =
+                    FXCollections.observableArrayList(service.afficher());
+
+            tableView.setItems(list);
+            tableView.refresh();
+
+            showAlert("Actualisation", "Liste mise à jour avec succès !");
+
+        } catch (SQLException e) {
+            showAlert("Erreur", e.getMessage());
         }
     }
 
