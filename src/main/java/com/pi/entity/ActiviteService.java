@@ -8,23 +8,19 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ActiviteService implements icrud<activite> {
+public class ActiviteService {
 
     private final Connection con;
-
-    // 👉 On garde temporairement l’objet qui contient les nouvelles valeurs
     private activite toUpdate;
 
     public ActiviteService() {
         con = mydatabase.getInstance().getConnection();
     }
 
-    // ✅ Setter pour définir les nouvelles valeurs avant modifier(id)
     public void setToUpdate(activite a) {
         this.toUpdate = a;
     }
 
-    @Override
     public void ajouter(activite a) throws SQLException {
         String sql = "INSERT INTO activite(titre,type,genre_cible,lieu,date_activite,description,createur_id) " +
                 "VALUES (?,?,?,?,?,?,?)";
@@ -32,7 +28,7 @@ public class ActiviteService implements icrud<activite> {
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, a.getTitre());
             ps.setString(2, a.getType());
-            ps.setString(3, a.getGenreCible()); // MASCULIN/FEMININ/MIXTE
+            ps.setString(3, a.getGenreCible());
             ps.setString(4, a.getLieu());
             ps.setTimestamp(5, Timestamp.valueOf(a.getDateActivite()));
             ps.setString(6, a.getDescription());
@@ -41,7 +37,6 @@ public class ActiviteService implements icrud<activite> {
         }
     }
 
-    @Override
     public void supprimer(int id) throws SQLException {
         String sql = "DELETE FROM activite WHERE id=?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -50,14 +45,12 @@ public class ActiviteService implements icrud<activite> {
         }
     }
 
-    @Override
     public void modifier(int id) throws SQLException {
         if (toUpdate == null) {
             throw new SQLException("Erreur: setToUpdate() doit être appelé avant modifier(id)");
         }
 
-        String sql = "UPDATE activite SET titre=?, type=?, genre_cible=?, lieu=?, date_activite=?, description=? " +
-                "WHERE id=?";
+        String sql = "UPDATE activite SET titre=?, type=?, genre_cible=?, lieu=?, date_activite=?, description=? WHERE id=?";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, toUpdate.getTitre());
@@ -69,11 +62,10 @@ public class ActiviteService implements icrud<activite> {
             ps.setInt(7, id);
             ps.executeUpdate();
         } finally {
-            toUpdate = null; // reset
+            toUpdate = null;
         }
     }
 
-    @Override
     public List<activite> afficher() throws SQLException {
         List<activite> list = new ArrayList<>();
         String sql = "SELECT * FROM activite ORDER BY id DESC";

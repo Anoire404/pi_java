@@ -1,18 +1,24 @@
 package com.pi.entities;
 
 public class user {
-    int id;
-    String name;
-    String email;
-    String prenom;
+    private  int id;
+    private  String name;
+    private  String email;
+    private  String prenom;
+    private  int num;
+    private  String role;
+    private  String mdp;
 
     public user(){}
 
 
-    public user( String name, String email, String prenom) {
+    public user( String name, String email, String prenom,int num,String role,String mdp) {
         this.name = name;
         this.email = email;
         this.prenom = prenom;
+        this.num = num;
+        this.role = role;
+        this.mdp = mdp;
     }
 
 
@@ -48,13 +54,42 @@ public class user {
         this.id = id;
     }
 
+    public int getNum() {
+        return num;
+    }
+
+    public void setNum(int num) {
+        this.num = num;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getMdp() {
+        return mdp;
+    }
+    public void setMdp(String mdp) {
+        this.mdp = mdp;
+    }
+
     @Override
     public String toString() {
         return "user{" +
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", email='" + email + '\'' +
-                ", prenom=" + prenom +
+                ", prenom='" + prenom + '\'' +
+                ", num=" + num +
+                ", role='" + role + '\'' +
+                ", mdp='" + mdp + '\'' +
                 '}';
     }
+
+
+
 }

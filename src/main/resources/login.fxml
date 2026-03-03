@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane prefHeight="600.0" prefWidth="1000.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.LoginController">
+
+    <!-- TOP BAR -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="top-bar-white">
+            <padding><Insets bottom="12" left="24" right="24" top="12" /></padding>
+            <Text styleClass="logo-top-white" text="NEXORA" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button styleClass="btn-back" text="← Retour" />
+            <Button onAction="#showStatistique" styleClass="btn-info" text="STATISTIQUE" />
+            <Button onAction="#exportPDF" styleClass="btn-success" text="EXPORT PDF" />
+        </HBox>
+    </top>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <ScrollPane fitToHeight="true" fitToWidth="true" style="-fx-background-color: #F8FAFC;">
+            <HBox spacing="24" style="-fx-background-color: #F8FAFC; -fx-padding: 20;">
+
+                <!-- LEFT PANEL - FORM -->
+                <VBox prefHeight="689.0" prefWidth="474.0" spacing="16" styleClass="panel-white">
+                    <padding><Insets bottom="20" left="20" right="20" top="20" /></padding>
+
+                    <Text styleClass="section-title" text="GESTION UTILISATEURS" />
+
+                    <VBox spacing="8">
+                        <Label styleClass="field-label-white" text="NOM" />
+                        <TextField fx:id="nomtext" promptText="Nom" styleClass="field-white-simple" />
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label styleClass="field-label-white" text="PRÉNOM" />
+                        <TextField fx:id="prenomtext" promptText="Prénom" styleClass="field-white-simple" />
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label styleClass="field-label-white" text="EMAIL" />
+                        <TextField fx:id="emailtext" promptText="email@exemple.com" styleClass="field-white-simple" />
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label styleClass="field-label-white" text="TÉLÉPHONE" />
+                        <TextField fx:id="numtel" promptText="+212 6XX XXX XXX" styleClass="field-white-simple" />
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label styleClass="field-label-white" text="MOT DE PASSE" />
+                        <TextField fx:id="mdp" promptText="••••••••" styleClass="field-white-simple" />
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label styleClass="field-label-white" text="RÔLE" />
+                        <ComboBox fx:id="textrole" prefWidth="Infinity" promptText="Sélectionner" styleClass="combo-white-simple" />
+                    </VBox>
+
+                    <HBox alignment="CENTER" spacing="8">
+                        <padding><Insets top="8" /></padding>
+                        <Button onAction="#ajouterdonner" styleClass="btn-violet" text="AJOUTER" />
+                        <Button onAction="#modifierUser" styleClass="btn-warning" text="MODIFIER" />
+                        <Button onAction="#supprimerUser" styleClass="btn-danger" text="SUPPRIMER" />
+                    </HBox>
+                </VBox>
+
+                <!-- RIGHT PANEL - TABLE -->
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <Label styleClass="table-label-white" text="Liste des Utilisateurs" />
+                    <TableView fx:id="table" prefHeight="450" styleClass="table-white-simple">
+                        <columns>
+                            <TableColumn fx:id="nomT" prefWidth="90" text="NOM" />
+                            <TableColumn fx:id="prenomT" prefWidth="90" text="PRÉNOM" />
+                            <TableColumn fx:id="emailT" prefWidth="130" text="EMAIL" />
+                            <TableColumn fx:id="numT" prefWidth="110" text="TÉLÉPHONE" />
+                            <TableColumn fx:id="roleT" prefWidth="80" text="RÔLE" />
+                            <TableColumn fx:id="mdpT" prefWidth="90" text="MOT DE PASSE" />
+                        </columns>
+                    </TableView>
+                </VBox>
+
+            </HBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

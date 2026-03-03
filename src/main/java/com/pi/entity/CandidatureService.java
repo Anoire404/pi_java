@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CandidatureService implements icrud<Candidatureactivite> {
+public class CandidatureService implements icruda<Candidatureactivite> {
 
     private final Connection con;
     private Candidatureactivite toUpdate;

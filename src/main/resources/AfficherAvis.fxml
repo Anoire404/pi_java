@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns="http://javafx.com/javafx/20" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.AfficherAvisController"
+            fx:id="rootPane"
+            styleClass="root-pane">
+
+    <top>
+        <VBox spacing="0">
+            <HBox alignment="CENTER_LEFT" spacing="15" styleClass="top-bar">
+                <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+                
+                <Text text="📋 Gestion des Avis et Commentaires" styleClass="page-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                
+                <Button fx:id="themeToggleBtn" text="🌙" onAction="#toggleTheme" styleClass="btn-icon-large"/>
+                <Button text="Déconnexion" onAction="#onLogout" styleClass="btn-danger"/>
+            </HBox>
+            
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="search-bar">
+                <padding><Insets top="12" right="20" bottom="12" left="20"/></padding>
+                
+                <TextField fx:id="searchField" promptText="🔍 Rechercher (user, titre, contenu...)" 
+                           HBox.hgrow="ALWAYS" styleClass="search-input"/>
+                <Button fx:id="sortButton" text="⇅ Trier" onAction="#onSortMenu" styleClass="btn-secondary"/>
+                <Button text="🔄 Actualiser" onAction="#onRefresh" styleClass="btn-success"/>
+                <Button text="➕ Nouvel Avis" onAction="#onAddNew" styleClass="btn-primary"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="20" styleClass="content-area">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            
+            <!-- Tableau des avis -->
+            <VBox spacing="15" HBox.hgrow="ALWAYS" styleClass="table-container">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Text text="Liste des Avis" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="editButton" text="✏️ Modifier" onAction="#onEdit" styleClass="btn-warning"/>
+                    <Button fx:id="deleteButton" text="🗑️ Supprimer" onAction="#onDelete" styleClass="btn-danger"/>
+                </HBox>
+                
+                <TabPane fx:id="centerTabs" styleClass="custom-tabs" VBox.vgrow="ALWAYS">
+                    <tabs>
+                        <Tab text="📝 Avis" id="tabAvis" closable="false">
+                            <content>
+                                <VBox spacing="10">
+                                    <TableView fx:id="avisTable" styleClass="modern-table" VBox.vgrow="ALWAYS">
+                                        <columns>
+                                            <TableColumn fx:id="colAvisUser" text="Utilisateur" prefWidth="150"/>
+                                            <TableColumn fx:id="colAvisRating" text="Note" prefWidth="60"/>
+                                            <TableColumn fx:id="colAvisTitre" text="Titre" prefWidth="200"/>
+                                            <TableColumn fx:id="colAvisImage" text="Image" prefWidth="100"/>
+                                            <TableColumn fx:id="colAvisCreated" text="Date" prefWidth="150"/>
+                                        </columns>
+                                    </TableView>
+                                    <Label fx:id="selectedAvisLabel" text="Aucun avis sélectionné" styleClass="info-label"/>
+                                </VBox>
+                            </content>
+                        </Tab>
+                        
+                        <Tab text="💬 Commentaires" id="tabCommentaires" closable="false">
+                            <content>
+                                <TableView fx:id="comTable" styleClass="modern-table">
+                                    <columns>
+                                        <TableColumn fx:id="colComAvis" text="Avis #" prefWidth="80"/>
+                                        <TableColumn fx:id="colComUser" text="Utilisateur" prefWidth="200"/>
+                                        <TableColumn fx:id="colComContenu" text="Contenu" prefWidth="400"/>
+                                        <TableColumn fx:id="colComCreated" text="Date" prefWidth="150"/>
+                                    </columns>
+                                </TableView>
+                            </content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
+            </VBox>
+            
+            <!-- Panneau d'ajout de commentaire -->
+            <VBox spacing="15" prefWidth="350" styleClass="side-panel">
+                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                
+                <Text text="💬 Ajouter un Commentaire" styleClass="section-title"/>
+                
+                <Separator/>
+                
+                <VBox spacing="10">
+                    <Label text="Utilisateur *" styleClass="field-label"/>
+                    <ComboBox fx:id="comUserCombo" promptText="Sélectionner..." styleClass="field-combo" prefWidth="310"/>
+                    <Label fx:id="comUserError" managed="false" visible="false" styleClass="error-text"/>
+                </VBox>
+                
+                <VBox spacing="10">
+                    <Label text="Commentaire *" styleClass="field-label"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button text="😀" onAction="#showEmojiPicker" styleClass="btn-emoji-small"/>
+                        <Button text="🖼️" onAction="#insertImage" styleClass="btn-emoji-small"/>
+                        <Button text="GIF" onAction="#insertGif" styleClass="btn-emoji-small"/>
+                    </HBox>
+                    <TextArea fx:id="comContenuArea" promptText="Votre commentaire..." 
+                              prefRowCount="12" wrapText="true" styleClass="field-textarea"/>
+                    <Label fx:id="comContenuError" managed="false" visible="false" styleClass="error-text"/>
+                    <Label fx:id="comToxicityWarning" managed="false" visible="false" styleClass="warning-text"/>
+                </VBox>
+                
+                <Button fx:id="addComButton" text="➕ Ajouter le Commentaire" 
+                        onAction="#onAddCommentaire" styleClass="btn-primary" prefWidth="310"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>
