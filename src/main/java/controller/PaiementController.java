@@ -11,7 +11,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import java.sql.SQLException;
-import java.util.Date;
 
 public class PaiementController {
 
@@ -119,10 +118,10 @@ public class PaiementController {
                     btnPayer.setDisable(false);
                     
                     if (finalSuccess) {
-                        enregistrerPaiement(methode, finalTransactionId, "VALIDE");
+                        enregistrerPaiement(methode, finalTransactionId, "COMPLETE");
                         afficherSucces();
                     } else {
-                        enregistrerPaiement(methode, finalTransactionId, "REFUSE");
+                        enregistrerPaiement(methode, finalTransactionId, "ECHOUE");
                         showAlert("Échec", "Le paiement a échoué. Veuillez réessayer.");
                     }
                 });
@@ -229,19 +228,22 @@ public class PaiementController {
             System.out.println("  Transaction ID: " + transactionId);
             
             Paiement paiement = new Paiement();
-            paiement.setCommandeId(commande.getId());
+            // Utiliser demandeId au lieu de commandeId pour correspondre à la structure
+            paiement.setDemandeId(commande.getId());
+            paiement.setClientId(commande.getUserId()); // Utiliser getUserId() au lieu de getClientId()
+            paiement.setActiviteId(0); // Pas d'activité pour les commandes e-commerce
             paiement.setMethodePaiement(methode);
             paiement.setMontant(commande.getTotal());
             paiement.setStatut(statut);
-            paiement.setTransactionId(transactionId);
-            paiement.setDatePaiement(new Date());
+            paiement.setReferenceTransaction(transactionId);
+            paiement.setDatePaiement(java.time.LocalDateTime.now());
             
-            System.out.println("📝 Appel creerPaiement...");
-            int paiementId = paiementService.creerPaiement(paiement);
-            System.out.println("✅ Paiement créé avec ID: " + paiementId);
+            System.out.println("📝 Appel ajouter...");
+            paiementService.ajouter(paiement);
+            System.out.println("✅ Paiement créé avec succès");
             
             // Mettre à jour le statut de la commande
-            if ("VALIDE".equals(statut)) {
+            if ("COMPLETE".equals(statut)) {
                 commande.setStatut("PAYEE");
             } else {
                 commande.setStatut("PAIEMENT_REFUSE");

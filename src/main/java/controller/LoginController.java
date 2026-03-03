@@ -1,9 +1,10 @@
 package controller;
-
+import java.io.InputStream;
 import com.pi.entities.user;
 //import com.pi.entity.FingerprintService;
 import com.pi.entity.userservice;
 import com.pi.utils.SessionManager;
+import com.pi.utils.ValidationUtils;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -83,6 +84,9 @@ public class LoginController implements Initializable {
 
     @FXML
     private Button saveButton;
+
+    @FXML
+    private Label statusLabel;
 
     private SerialPort comPort;
 
@@ -214,7 +218,7 @@ public class LoginController implements Initializable {
                 // 🔥 NOUVEAU BOUTON EMPREINTE
                 btnEmpreinte.setOnAction(event -> {
                     user u = getTableView().getItems().get(getIndex());
-                    //ajouterEmpreintePourUser(u);
+                    ajouterEmpreintePourUser(u);
                 });
             }
 
@@ -228,6 +232,172 @@ public class LoginController implements Initializable {
         afficherUsers();
     }
 
+    private void ajouterEmpreintePourUser(user u) {
+
+        new Thread(() -> {
+
+            SerialPort comPort = null;
+
+            try {
+
+                comPort = SerialPort.getCommPort("COM3");
+                comPort.setBaudRate(9600);
+
+                if (!comPort.openPort()) {
+                    throw new Exception("Impossible d'ouvrir le port");
+                }
+
+                Thread.sleep(2000);
+
+                javafx.application.Platform.runLater(() ->
+                        statusLabel.setText("Placez votre doigt sur le capteur...")
+                );
+
+                comPort.getOutputStream().write('e');
+                comPort.getOutputStream().flush();
+
+                InputStream in = comPort.getInputStream();
+                StringBuilder buffer = new StringBuilder();
+
+                int fingerId = -1;
+                boolean enrollSuccess = false;
+                boolean alreadyExists = false;
+
+                long startTime = System.currentTimeMillis();
+
+                while (System.currentTimeMillis() - startTime < 40000
+                        && !enrollSuccess && !alreadyExists) {
+
+                    while (in.available() > 0) {
+
+                        char c = (char) in.read();
+                        buffer.append(c);
+
+                        String data = buffer.toString();
+                        System.out.print(c);
+
+                        // --------- STATUS ---------
+
+                        if (data.contains("PLACE_FINGER")) {
+                            javafx.application.Platform.runLater(() ->
+                                    statusLabel.setText("Placez votre doigt...")
+                            );
+                            buffer.setLength(0);
+                        }
+
+                        if (data.contains("IMAGE_OK")) {
+                            javafx.application.Platform.runLater(() ->
+                                    statusLabel.setText("Empreinte capturée, replacez le doigt...")
+                            );
+                            buffer.setLength(0);
+                        }
+
+                        if (data.contains("PLACE_SAME_FINGER")) {
+                            javafx.application.Platform.runLater(() ->
+                                    statusLabel.setText("Placez le même doigt...")
+                            );
+                            buffer.setLength(0);
+                        }
+
+                        // --------- SI EMPREINTE EXISTE DEJA ---------
+
+                        if (data.contains("FINGER_ALREADY_EXISTS")) {
+
+                            javafx.application.Platform.runLater(() ->
+                                    statusLabel.setText("⚠️ Cet utilisateur existe déjà !")
+                            );
+
+                            buffer.setLength(0);
+                            alreadyExists = true;
+                            break;
+                        }
+
+                        // --------- EXTRACTION ID ---------
+
+                        if (data.contains("FINGER_ID:")) {
+
+                            int index = data.indexOf("FINGER_ID:") + 10;
+                            StringBuilder number = new StringBuilder();
+
+                            while (index < data.length()
+                                    && Character.isDigit(data.charAt(index))) {
+
+                                number.append(data.charAt(index));
+                                index++;
+                            }
+
+                            if (number.length() > 0) {
+                                fingerId = Integer.parseInt(number.toString());
+                                System.out.println("\nFingerID extrait = " + fingerId);
+                                buffer.setLength(0);
+                            }
+                        }
+
+                        // --------- SUCCESS ---------
+
+                        if (data.contains("ENROLL_SUCCESS")) {
+                            enrollSuccess = true;
+                            buffer.setLength(0);
+                            break;
+                        }
+                    }
+
+                    Thread.sleep(50);
+                }
+
+                if (comPort != null && comPort.isOpen())
+                    comPort.closePort();
+
+                // --------- RESULTAT ---------
+
+                if (alreadyExists) {
+
+                    javafx.application.Platform.runLater(() ->
+                            statusLabel.setText("⚠️ Cet utilisateur existe déjà !")
+                    );
+
+                } else if (enrollSuccess && fingerId != -1) {
+
+                    if (userservice.fingerIdExiste(fingerId)) {
+
+                        javafx.application.Platform.runLater(() ->
+                                statusLabel.setText("Cette empreinte est déjà utilisée.")
+                        );
+
+                    } else {
+
+                        userservice.updateFingerId(u.getId(), fingerId);
+
+                        javafx.application.Platform.runLater(() -> {
+                            statusLabel.setText("Empreinte enregistrée avec succès !");
+                            afficherUsers();
+                        });
+                    }
+
+                } else {
+
+                    javafx.application.Platform.runLater(() ->
+                            statusLabel.setText("⏱️ Échec enregistrement empreinte.")
+                    );
+                }
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+
+                javafx.application.Platform.runLater(() ->
+                        statusLabel.setText("Erreur : " + e.getMessage())
+                );
+
+            } finally {
+
+                if (comPort != null && comPort.isOpen()) {
+                    comPort.closePort();
+                }
+            }
+
+        }).start();
+    }
 
 
     // ================== AJOUT ==================
@@ -262,21 +432,68 @@ public class LoginController implements Initializable {
     }
 
     public void ajouteruser() {
+        
+        // ✅ VALIDATION DES CHAMPS
+        StringBuilder errors = new StringBuilder();
+        
+        // Validation Nom
+        String nom = nomtext.getText().trim();
+        String nomError = ValidationUtils.getNameErrorMessage(nom, "Le nom");
+        if (!nomError.isEmpty()) {
+            errors.append("• ").append(nomError).append("\n");
+        }
+        
+        // Validation Prénom
+        String prenom = prenomtext.getText().trim();
+        String prenomError = ValidationUtils.getNameErrorMessage(prenom, "Le prénom");
+        if (!prenomError.isEmpty()) {
+            errors.append("• ").append(prenomError).append("\n");
+        }
+        
+        // Validation Email
+        String email = emailtext.getText().trim();
+        String emailError = ValidationUtils.getEmailErrorMessage(email);
+        if (!emailError.isEmpty()) {
+            errors.append("• ").append(emailError).append("\n");
+        }
+        
+        // Validation Téléphone
+        String telephone = numtel.getText().trim();
+        String phoneError = ValidationUtils.getPhoneErrorMessage(telephone);
+        if (!phoneError.isEmpty()) {
+            errors.append("• ").append(phoneError).append("\n");
+        }
+        
+        // Validation Rôle
+        String role = textrole.getValue();
+        if (role == null || role.isEmpty()) {
+            errors.append("• Veuillez choisir un rôle\n");
+        }
+        
+        // Validation Mot de passe
+        String password = mdp.getText();
+        if (ValidationUtils.isEmpty(password)) {
+            errors.append("• Le mot de passe est obligatoire\n");
+        } else if (password.length() < 6) {
+            errors.append("• Le mot de passe doit contenir au moins 6 caractères\n");
+        }
+        
+        // Afficher les erreurs s'il y en a
+        if (errors.length() > 0) {
+            showError("Erreurs de validation :\n\n" + errors.toString());
+            return;
+        }
+        
         try {
-            int tel = Integer.parseInt(numtel.getText());
-            String role = textrole.getValue();
+            int tel = Integer.parseInt(telephone);
 
-            if(role == null){
-                showError("Veuillez choisir un rôle");
-                return;
-            }
             user u = new user(
-                    nomtext.getText(),
-                    emailtext.getText(),
-                    prenomtext.getText(),
+                    nom,
+                    email,
+                    prenom,
                     tel,
                     role,
-                    mdp.getText()
+                    password
             );
 
             userservice.ajouter(u);
@@ -327,21 +544,68 @@ public class LoginController implements Initializable {
             return;
         }
 
+        // ✅ VALIDATION DES CHAMPS
+        StringBuilder errors = new StringBuilder();
+        
+        // Validation Nom
+        String nom = nomtext.getText().trim();
+        String nomError = ValidationUtils.getNameErrorMessage(nom, "Le nom");
+        if (!nomError.isEmpty()) {
+            errors.append("• ").append(nomError).append("\n");
+        }
+        
+        // Validation Prénom
+        String prenom = prenomtext.getText().trim();
+        String prenomError = ValidationUtils.getNameErrorMessage(prenom, "Le prénom");
+        if (!prenomError.isEmpty()) {
+            errors.append("• ").append(prenomError).append("\n");
+        }
+        
+        // Validation Email
+        String email = emailtext.getText().trim();
+        String emailError = ValidationUtils.getEmailErrorMessage(email);
+        if (!emailError.isEmpty()) {
+            errors.append("• ").append(emailError).append("\n");
+        }
+        
+        // Validation Téléphone
+        String telephone = numtel.getText().trim();
+        String phoneError = ValidationUtils.getPhoneErrorMessage(telephone);
+        if (!phoneError.isEmpty()) {
+            errors.append("• ").append(phoneError).append("\n");
+        }
+        
+        // Validation Rôle
+        String role = textrole.getValue();
+        if (role == null || role.isEmpty()) {
+            errors.append("• Veuillez choisir un rôle\n");
+        }
+        
+        // Validation Mot de passe (optionnel en modification)
+        String password = mdp.getText();
+        if (!ValidationUtils.isEmpty(password) && password.length() < 6) {
+            errors.append("• Le mot de passe doit contenir au moins 6 caractères\n");
+        }
+        
+        // Afficher les erreurs s'il y en a
+        if (errors.length() > 0) {
+            showError("Erreurs de validation :\n\n" + errors.toString());
+            return;
+        }
+
         try {
-            int tel = Integer.parseInt(numtel.getText());
-            String role = textrole.getValue();
+            int tel = Integer.parseInt(telephone);
 
-            if(role == null){
-                showError("Veuillez choisir un rôle");
-                return;
-            }
-
-            userEnCoursDeModification.setName(nomtext.getText());
-            userEnCoursDeModification.setPrenom(prenomtext.getText());
-            userEnCoursDeModification.setEmail(emailtext.getText());
+            userEnCoursDeModification.setName(nom);
+            userEnCoursDeModification.setPrenom(prenom);
+            userEnCoursDeModification.setEmail(email);
             userEnCoursDeModification.setNum(tel);
             userEnCoursDeModification.setRole(role);
-            userEnCoursDeModification.setMdp(mdp.getText());
+            
+            // Mettre à jour le mot de passe seulement s'il n'est pas vide
+            if (!ValidationUtils.isEmpty(password)) {
+                userEnCoursDeModification.setMdp(password);
+            }
 
             userservice.modifier(userEnCoursDeModification);
 

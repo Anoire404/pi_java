@@ -142,6 +142,16 @@ public class LoadingController implements Initializable {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(destination));
                 Parent root = loader.load();
+                
+                // Passer l'utilisateur au controller si c'est DashboardClient
+                if (destination.equals("/DashboardClient.fxml")) {
+                    DashboardClientController controller = loader.getController();
+                    com.pi.entities.user currentUser = com.pi.utils.SessionManager.getCurrentUser();
+                    if (currentUser != null) {
+                        controller.setUser(currentUser);
+                    }
+                }
+                
                 stage.setScene(new Scene(root));
             } catch (Exception e) {
                 e.printStackTrace();

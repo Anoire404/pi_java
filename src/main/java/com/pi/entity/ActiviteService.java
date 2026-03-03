@@ -203,6 +203,40 @@ public class ActiviteService implements icrud<Activite> {
         return activites;
     }
 
+    // Méthode pour l'admin : récupérer TOUTES les activités de TOUS les partenaires
+    public List<Activite> getAllForAdmin() throws SQLException {
+        List<Activite> activites = new ArrayList<>();
+        String query = "SELECT a.*, " +
+                "COALESCE(p.nom_entreprise, CONCAT('Partenaire #', a.partenaire_id)) as partenaire_nom, " +
+                "COALESCE(u.email, '') as partenaire_email, " +
+                "COALESCE(p.responsable_telephone, '') as partenaire_telephone " +
+                "FROM activite a " +
+                "LEFT JOIN partenaire p ON a.partenaire_id = p.id " +
+                "LEFT JOIN users u ON p.user_id = u.id " +
+                "ORDER BY a.date_activite DESC";
+
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(query)) {
+            while (rs.next()) {
+                activites.add(mapResultSetToActivite(rs));
+            }
+        } catch (SQLException e) {
+            // Si le JOIN échoue, utiliser la requête simple
+            System.out.println("⚠️ JOIN échoué pour admin, utilisation requête simple");
+            e.printStackTrace();
+            String simpleQuery = "SELECT * FROM activite ORDER BY date_activite DESC";
+            try (Statement st = connection.createStatement();
+                 ResultSet rs = st.executeQuery(simpleQuery)) {
+                while (rs.next()) {
+                    Activite act = mapResultSetToActivite(rs);
+                    act.setPartenaireNom("Partenaire #" + act.getPartenaireId());
+                    activites.add(act);
+                }
+            }
+        }
+        return activites;
+    }
+
     private Activite mapResultSetToActivite(ResultSet rs) throws SQLException {
         Activite activite = new Activite();
         activite.setId(rs.getInt("id"));
@@ -237,4 +271,5 @@ public class ActiviteService implements icrud<Activite> {
 
         return activite;
     }
+
 }

@@ -50,7 +50,40 @@ public class pagePartenaireController {
     
     @FXML
     void showeactivite() {
-        loadPage("activite.fxml");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/GestionActivitesPartenaire.fxml"));
+            Parent page = loader.load();
+
+            // Passer l'ID du partenaire au contrôleur
+            GestionActivitesPartenaireController controller = loader.getController();
+            if (currentUser != null) {
+                // S'assurer que l'utilisateur a une entrée partenaire
+                try {
+                    com.pi.entity.PartenaireService partenaireService = new com.pi.entity.PartenaireService();
+                    com.pi.entities.Partenaire partenaire = partenaireService.creerPartenaireDepuisUser(currentUser);
+                    
+                    controller.setPartenaireId(partenaire.getId());
+                    System.out.println("✅ PartenaireId défini: " + partenaire.getId() + " pour user: " + currentUser.getName());
+                } catch (Exception e) {
+                    System.err.println("❌ Erreur création partenaire: " + e.getMessage());
+                    // Fallback: utiliser l'ID utilisateur directement
+                    controller.setPartenaireId(currentUser.getId());
+                }
+            } else {
+                System.err.println("❌ CurrentUser est null - impossible de définir partenaireId");
+            }
+
+            contentPane.getChildren().setAll(page);
+            AnchorPane.setTopAnchor(page, 0.0);
+            AnchorPane.setBottomAnchor(page, 0.0);
+            AnchorPane.setLeftAnchor(page, 0.0);
+            AnchorPane.setRightAnchor(page, 0.0);
+            
+            System.out.println("✅ Gestion activités partenaire chargée");
+        } catch (IOException e) {
+            System.out.println("❌ Erreur chargement activités: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
     
     @FXML

@@ -5,14 +5,19 @@ import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
+import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.layout.borders.SolidBorder;
+import com.itextpdf.io.image.ImageDataFactory;
 
 import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 
 /**
  * Service de génération de reçus PDF pour les paiements
@@ -130,6 +135,40 @@ public class PdfReceiptGenerator {
                     .setTextAlignment(TextAlignment.RIGHT));
 
             document.add(totalTable);
+
+            // Générer et ajouter le QR Code
+            try {
+                String qrContent = String.format(
+                        "NEXORA - Reçu de Paiement\nRéférence: %s\nClient: %s\nActivité: %s\nMontant: %.2f TND\nVérification: https://nexora.tn/verify/%s",
+                        reference, clientNom, activiteNom, montant, reference
+                );
+
+                BufferedImage qrImage = QRCodeService.genererQRCodeImage(qrContent);
+
+                if (qrImage != null) {
+                    // Sauvegarder temporairement le QR Code
+                    File tempQR = new File("temp_qr.png");
+                    ImageIO.write(qrImage, "PNG", tempQR);
+
+                    // Ajouter au PDF
+                    Image qrPdfImage = new Image(ImageDataFactory.create(tempQR.getAbsolutePath()));
+                    qrPdfImage.setWidth(150);
+                    qrPdfImage.setHeight(150);
+                    qrPdfImage.setHorizontalAlignment(HorizontalAlignment.CENTER);
+                    qrPdfImage.setMarginTop(20);
+
+                    document.add(new Paragraph("\nScannez pour vérifier")
+                            .setTextAlignment(TextAlignment.CENTER)
+                            .setFontSize(12)
+                            .setMarginTop(10));
+                    document.add(qrPdfImage);
+
+                    // Supprimer le fichier temporaire
+                    tempQR.delete();
+                }
+            } catch (Exception e) {
+                System.err.println("⚠️ Impossible d'ajouter le QR Code au PDF: " + e.getMessage());
+            }
 
             // Pied de page
             Paragraph footer = new Paragraph("\nMerci pour votre confiance!\n" +

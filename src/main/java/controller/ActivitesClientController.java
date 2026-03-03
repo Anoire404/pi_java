@@ -23,6 +23,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.Modality;
 
 import java.io.File;
 import java.io.IOException;
@@ -77,7 +78,7 @@ public class ActivitesClientController {
     private ObservableList<Activite> activitesList;
     private ObservableList<Activite> activitesListeComplete; // Liste complète pour la recherche
     private Activite selectedActivite;
-    private int clientId; // À récupérer de la session
+    private int clientId = 1; // À récupérer de la session
 
     public void setClientId(int clientId) {
         this.clientId = clientId;
@@ -91,20 +92,21 @@ public class ActivitesClientController {
         activitesList = FXCollections.observableArrayList();
         activitesListeComplete = FXCollections.observableArrayList();
 
-        user currentUser = SessionManager.getCurrentUser();
-        if (currentUser != null) {
-            clientId = currentUser.getId();
-        }
-
         setupMethodePaiement();
         setupSearchFields();
         loadActivites();
 
+        // S'assurer que la vue détails est cachée au démarrage
         detailsView.setVisible(false);
         detailsView.setManaged(false);
 
+        // Afficher le message de bienvenue avec le client connecté
         afficherBienvenue();
+
+        // Charger les notifications
         chargerNotifications();
+
+        // Mettre à jour le compteur
         updateCountLabel();
     }
 
@@ -175,18 +177,37 @@ public class ActivitesClientController {
      * Crée une carte visuelle pour une activité (version liste)
      */
     private VBox createActiviteCard(Activite activite) {
+        // Vérifier si l'activité est expirée
+        boolean isExpired = activite.getDateActivite() != null &&
+                activite.getDateActivite().isBefore(java.time.LocalDate.now());
+
         VBox card = new VBox(15);
         card.setMaxWidth(850);
-        card.setStyle(
-                "-fx-background-color: white; " +
-                        "-fx-padding: 20; " +
-                        "-fx-background-radius: 10; " +
-                        "-fx-border-color: #E5E7EB; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10; " +
-                        "-fx-cursor: hand; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);"
-        );
+
+        // Style différent pour les activités expirées
+        if (isExpired) {
+            card.setStyle(
+                    "-fx-background-color: #FEE2E2; " +
+                            "-fx-padding: 20; " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-border-color: #EF4444; " +
+                            "-fx-border-width: 2; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-cursor: hand; " +
+                            "-fx-effect: dropshadow(gaussian, rgba(239,68,68,0.3), 8, 0, 0, 2);"
+            );
+        } else {
+            card.setStyle(
+                    "-fx-background-color: white; " +
+                            "-fx-padding: 20; " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-border-color: #E5E7EB; " +
+                            "-fx-border-width: 2; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-cursor: hand; " +
+                            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);"
+            );
+        }
 
         HBox mainContent = new HBox(20);
         mainContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -214,10 +235,29 @@ public class ActivitesClientController {
         VBox infoBox = new VBox(8);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
 
-        // Nom de l'activité
+        // Nom de l'activité avec badge EXPIRÉ si nécessaire
+        HBox nomBox = new HBox(10);
+        nomBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
         Label nomLabel = new Label(activite.getNom());
         nomLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1F2937;");
         nomLabel.setWrapText(true);
+
+        nomBox.getChildren().add(nomLabel);
+
+        // Ajouter badge EXPIRÉ si l'activité est expirée
+        if (isExpired) {
+            Label expiredBadge = new Label("⏰ EXPIRÉ");
+            expiredBadge.setStyle(
+                    "-fx-font-size: 12px; " +
+                            "-fx-font-weight: bold; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-background-color: #EF4444; " +
+                            "-fx-padding: 3 8; " +
+                            "-fx-background-radius: 5;"
+            );
+            nomBox.getChildren().add(expiredBadge);
+        }
 
         // Type et lieu
         HBox detailsBox = new HBox(20);
@@ -227,8 +267,13 @@ public class ActivitesClientController {
         Label lieuLabel = new Label("📍 " + activite.getLieu());
         lieuLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
 
+        // Date avec style rouge si expirée
         Label dateLabel = new Label("📅 " + activite.getDateActivite());
-        dateLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
+        if (isExpired) {
+            dateLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #EF4444;");
+        } else {
+            dateLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6B7280;");
+        }
 
         detailsBox.getChildren().addAll(typeLabel, lieuLabel, dateLabel);
 
@@ -256,27 +301,40 @@ public class ActivitesClientController {
 
         bottomBox.getChildren().addAll(prixLabel, spacer, placesLabel);
 
-        infoBox.getChildren().addAll(nomLabel, detailsBox, bottomBox);
+        infoBox.getChildren().addAll(nomBox, detailsBox, bottomBox);
 
         mainContent.getChildren().addAll(miniImage, infoBox);
         card.getChildren().add(mainContent);
 
-        // Effet hover
+        // Effet hover - différent pour les activités expirées
+        final String normalStyle = isExpired ?
+                "-fx-background-color: #FEE2E2; " +
+                        "-fx-padding: 20; " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: #EF4444; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 10; " +
+                        "-fx-cursor: hand; " +
+                        "-fx-effect: dropshadow(gaussian, rgba(239,68,68,0.3), 8, 0, 0, 2);" :
+                "-fx-background-color: white; " +
+                        "-fx-padding: 20; " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: #E5E7EB; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 10; " +
+                        "-fx-cursor: hand; " +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);";
+
         card.setOnMouseEntered(e -> {
-            card.setStyle(card.getStyle() + "-fx-border-color: #3B82F6; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.3), 12, 0, 0, 3);");
+            if (isExpired) {
+                card.setStyle(normalStyle + "-fx-border-color: #DC2626; -fx-border-width: 3; -fx-effect: dropshadow(gaussian, rgba(220,38,38,0.5), 12, 0, 0, 3);");
+            } else {
+                card.setStyle(normalStyle + "-fx-border-color: #3B82F6; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.3), 12, 0, 0, 3);");
+            }
         });
 
         card.setOnMouseExited(e -> {
-            card.setStyle(
-                    "-fx-background-color: white; " +
-                            "-fx-padding: 20; " +
-                            "-fx-background-radius: 10; " +
-                            "-fx-border-color: #E5E7EB; " +
-                            "-fx-border-width: 2; " +
-                            "-fx-border-radius: 10; " +
-                            "-fx-cursor: hand; " +
-                            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);"
-            );
+            card.setStyle(normalStyle);
         });
 
         // Clic pour afficher les détails
@@ -391,7 +449,7 @@ public class ActivitesClientController {
 
     private void setupMethodePaiement() {
         methodePaiementCombo.setItems(FXCollections.observableArrayList(
-                "Carte Bancaire", "Espèces", "Virement", "Mobile Payment"
+                "Carte Bancaire"
         ));
         methodePaiementCombo.setValue("Carte Bancaire");
     }
@@ -530,12 +588,26 @@ public class ActivitesClientController {
                 }
             }
 
+            // Vérifier si l'activité est expirée
+            boolean isExpired = selectedActivite.getDateActivite() != null &&
+                    selectedActivite.getDateActivite().isBefore(java.time.LocalDate.now());
+
             // Vérifier si l'activité est complète
             boolean activiteComplete = selectedActivite.getPlacesDisponibles() <= 0;
 
             if (demande == null) {
                 // Pas de demande
-                if (activiteComplete) {
+                if (isExpired) {
+                    // Activité expirée
+                    participerBtn.setDisable(true);
+                    annulerBtn.setVisible(false);
+                    annulerBtn.setManaged(false);
+                    payerBtn.setDisable(true);
+                    participerBtn.setText("⏰ ACTIVITÉ EXPIRÉE");
+                    participerBtn.setStyle("-fx-background-color: #EF4444; -fx-text-fill: white;");
+                    statutLabel.setText("❌ Cette activité est expirée");
+                    statutLabel.setStyle("-fx-text-fill: #EF4444; -fx-font-weight: bold; -fx-font-size: 14px;");
+                } else if (activiteComplete) {
                     participerBtn.setDisable(true);
                     annulerBtn.setVisible(false);
                     annulerBtn.setManaged(false);
@@ -618,6 +690,19 @@ public class ActivitesClientController {
         }
 
         try {
+            // Vérifications de sécurité
+            if (selectedActivite.getId() <= 0) {
+                showAlert(Alert.AlertType.ERROR, "Erreur", "ID d'activité invalide");
+                return;
+            }
+            
+            if (clientId <= 0) {
+                showAlert(Alert.AlertType.ERROR, "Erreur", "Utilisateur non connecté. Veuillez vous reconnecter.");
+                return;
+            }
+            
+            System.out.println("🔍 DEBUG: Création demande avec activiteId=" + selectedActivite.getId() + ", clientId=" + clientId);
+            
             ParticipationDemande demande = new ParticipationDemande(
                     selectedActivite.getId(),
                     clientId,
@@ -859,6 +944,26 @@ public class ActivitesClientController {
 
         } catch (SQLException e) {
             showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du paiement: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    // ================= OUVRIR RÉCLAMATION =================
+    @FXML
+    private void ouvrirReclamation() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/reclamatione.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Soumettre une Réclamation");
+            stage.setScene(new Scene(root));
+            stage.setResizable(false);
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.show();
+
+        } catch (IOException e) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", "Impossible d'ouvrir l'interface de réclamation: " + e.getMessage());
             e.printStackTrace();
         }
     }

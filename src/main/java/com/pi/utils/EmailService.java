@@ -1,7 +1,7 @@
 package com.pi.utils;
 
-import javax.mail.*;
-import javax.mail.internet.*;
+import jakarta.mail.*;
+import jakarta.mail.internet.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -100,7 +100,7 @@ public class EmailService {
             System.out.println("✅ Email envoyé avec succès à: " + to);
             return true;
 
-        } catch (javax.mail.AuthenticationFailedException e) {
+        } catch (jakarta.mail.AuthenticationFailedException e) {
             System.out.println("❌ Erreur d'authentification email: Vérifiez vos identifiants Gmail et utilisez un mot de passe d'application");
             System.out.println("   Guide: https://support.google.com/accounts/answer/185833");
             return false;
@@ -162,7 +162,7 @@ public class EmailService {
             System.out.println("✅ Email HTML envoyé avec succès à: " + to);
             return true;
 
-        } catch (javax.mail.AuthenticationFailedException e) {
+        } catch (jakarta.mail.AuthenticationFailedException e) {
             System.out.println("❌ Erreur d'authentification email: Vérifiez vos identifiants Gmail et utilisez un mot de passe d'application");
             System.out.println("   Guide: https://support.google.com/accounts/answer/185833");
             return false;

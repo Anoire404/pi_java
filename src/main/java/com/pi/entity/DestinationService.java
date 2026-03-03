@@ -1,10 +1,12 @@
 package com.pi.entity;
 
-import com.pi.utils.mydatabase;
 import com.pi.entities.Destination;
+import com.pi.utils.mydatabase;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class DestinationService {
@@ -117,5 +119,35 @@ public class DestinationService {
         st.close();
 
         return destinations;
+    }
+
+
+
+    public List<Destination> readAll() {
+        List<Destination> list = new ArrayList<>();
+
+        String query = "SELECT * FROM destination";
+
+        try {
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery(query);
+
+            while (rs.next()) {
+                Destination d = new Destination(
+                        rs.getInt("id"),
+                        rs.getString("nom"),
+                        rs.getString("description"),
+                        rs.getString("localisation"),
+                        rs.getString("statut"),
+                        Collections.singletonList(rs.getString("images"))
+                );
+                list.add(d);
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return list;
     }
 }

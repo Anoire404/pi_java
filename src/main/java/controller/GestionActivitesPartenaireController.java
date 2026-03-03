@@ -1,6 +1,5 @@
 package controller;
-import com.pi.entities.Partenaire;
-import com.pi.entity.PartenaireService;
+
 import com.pi.entities.Activite;
 import com.pi.entities.ParticipationDemande;
 import com.pi.entity.ActiviteService;
@@ -78,60 +77,43 @@ public class GestionActivitesPartenaireController {
 
     private ActiviteService activiteService;
     private ParticipationDemandeService demandeService;
-    private PartenaireService partenaireService;
     private ObservableList<Activite> activitesList;
     private ObservableList<Activite> activitesListeComplete; // Liste complète pour la recherche
-    private int partenaireId ; // Sera défini par setPartenaireId()
+    private int partenaireId = 1; // Sera défini par setPartenaireId()
 
-
+    public void setPartenaireId(int partenaireId) {
+        this.partenaireId = partenaireId;
+        System.out.println("🔑 GestionActivitesPartenaire - ID Partenaire défini: " + partenaireId);
+        
+        // En mode admin (partenaireId = -1), désactiver les boutons d'ajout/modification
+        if (partenaireId == -1) {
+            System.out.println("👑 Mode ADMIN activé - Consultation seule");
+            if (ajouterBtn != null) ajouterBtn.setDisable(true);
+            if (modifierBtn != null) modifierBtn.setDisable(true);
+            if (toggleFormulaireBtn != null) toggleFormulaireBtn.setDisable(true);
+            if (enregistrerBtn != null) enregistrerBtn.setDisable(true);
+        }
+        
+        loadActivites(); // Charger les activités du partenaire
+    }
 
     @FXML
     public void initialize() {
-
         activiteService = new ActiviteService();
         demandeService = new ParticipationDemandeService();
-        partenaireService = new PartenaireService();
-
         activitesList = FXCollections.observableArrayList();
         activitesListeComplete = FXCollections.observableArrayList();
 
-        try {
-            // 🔐 Récupérer l'utilisateur connecté
-            com.pi.entities.user currentUser = SessionManager.getCurrentUser();
-
-            if (currentUser != null) {
-
-                Partenaire partenaire = partenaireService.getByUserId(currentUser.getId());
-
-                if (partenaire != null) {
-                    partenaireId = partenaire.getId();
-                    System.out.println("✅ Partenaire ID récupéré: " + partenaireId);
-                } else {
-                    showAlert(Alert.AlertType.ERROR,
-                            "Erreur",
-                            "Aucun partenaire associé à ce compte.");
-                }
-
-            } else {
-                showAlert(Alert.AlertType.ERROR,
-                        "Erreur",
-                        "Aucun utilisateur connecté.");
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
         setupComboBoxes();
         setupTable();
-
-        if (partenaireId > 0) {
-            loadActivites();
-        }
-
+        loadActivites();
         setupEventHandlers();
         setupFiltres();
+
+        // Charger les notifications
         chargerNotifications();
+
+        // Mettre à jour le compteur
         updateCountLabel();
     }
 
@@ -246,6 +228,29 @@ public class GestionActivitesPartenaireController {
         placesCol.setCellValueFactory(new PropertyValueFactory<>("placesDisponibles"));
         partenaireCol.setCellValueFactory(new PropertyValueFactory<>("partenaireNom"));
 
+        // Appliquer le style rouge aux lignes expirées
+        activitesTable.setRowFactory(tv -> new TableRow<Activite>() {
+            @Override
+            protected void updateItem(Activite activite, boolean empty) {
+                super.updateItem(activite, empty);
+
+                if (empty || activite == null) {
+                    setStyle("");
+                } else {
+                    // Vérifier si l'activité est expirée
+                    boolean isExpired = activite.getDateActivite() != null &&
+                            activite.getDateActivite().isBefore(LocalDate.now());
+
+                    if (isExpired) {
+                        // Style rouge pour les activités expirées
+                        setStyle("-fx-background-color: #FEE2E2; -fx-text-fill: #991B1B;");
+                    } else {
+                        setStyle("");
+                    }
+                }
+            }
+        });
+
         // Colonne Actions avec boutons
         actionsCol.setCellFactory(param -> new TableCell<>() {
             private final Button modifierBtn = new Button("✏️ Modifier");
@@ -262,7 +267,21 @@ public class GestionActivitesPartenaireController {
                 // Actions des boutons
                 modifierBtn.setOnAction(event -> {
                     Activite activite = getTableView().getItems().get(getIndex());
-                    fillFields(activite);
+
+                    // Vérifier si l'activité est expirée
+                    boolean isExpired = activite.getDateActivite() != null &&
+                            activite.getDateActivite().isBefore(LocalDate.now());
+
+                    if (isExpired) {
+                        Alert alert = new Alert(Alert.AlertType.WARNING);
+                        alert.setTitle("Modification impossible");
+                        alert.setHeaderText("Activité expirée");
+                        alert.setContentText("Vous ne pouvez pas modifier une activité dont la date est passée.\n\n" +
+                                "Vous pouvez uniquement la supprimer.");
+                        alert.showAndWait();
+                    } else {
+                        fillFields(activite);
+                    }
                 });
 
                 supprimerBtn.setOnAction(event -> {
@@ -278,6 +297,19 @@ public class GestionActivitesPartenaireController {
                 if (empty) {
                     setGraphic(null);
                 } else {
+                    // Vérifier si l'activité est expirée pour désactiver le bouton Modifier
+                    Activite activite = getTableView().getItems().get(getIndex());
+                    boolean isExpired = activite.getDateActivite() != null &&
+                            activite.getDateActivite().isBefore(LocalDate.now());
+
+                    if (isExpired) {
+                        modifierBtn.setDisable(true);
+                        modifierBtn.setStyle("-fx-background-color: #9CA3AF; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 5 15; -fx-opacity: 0.6;");
+                    } else {
+                        modifierBtn.setDisable(false);
+                        modifierBtn.setStyle("-fx-background-color: #3B82F6; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 5 15; -fx-cursor: hand; -fx-font-size: 12px;");
+                    }
+
                     setGraphic(actionBox);
                 }
             }
@@ -315,13 +347,8 @@ public class GestionActivitesPartenaireController {
 
     @FXML
     private void ajouterActivite() {
-        if (partenaireId <= 0) {
-            showAlert(Alert.AlertType.ERROR,
-                    "Erreur",
-                    "Partenaire non valide.");
-            return;
-        }
         if (!validateFields()) return;
+
         try {
             // Déterminer le type à enregistrer
             String typeAEnregistrer;
@@ -435,12 +462,22 @@ public class GestionActivitesPartenaireController {
     }
 
     private void loadActivites() {
-        if (partenaireId <= 0) return;
         try {
             System.out.println("📋 Chargement des activités pour partenaire ID: " + partenaireId);
             activitesList.clear();
             activitesListeComplete.clear();
-            List<Activite> activites = activiteService.getByPartenaire(partenaireId);
+            
+            List<Activite> activites;
+            if (partenaireId == -1) {
+                // Mode admin : récupérer TOUTES les activités de TOUS les partenaires
+                activites = activiteService.getAllForAdmin();
+                System.out.println("👑 Mode ADMIN : Chargement de toutes les activités");
+            } else {
+                // Mode partenaire normal : récupérer seulement les activités du partenaire
+                activites = activiteService.getByPartenaire(partenaireId);
+                System.out.println("🏢 Mode PARTENAIRE : Chargement des activités du partenaire #" + partenaireId);
+            }
+            
             activitesListeComplete.addAll(activites);
             activitesList.addAll(activites);
             System.out.println("✅ " + activitesList.size() + " activité(s) chargée(s)");
@@ -452,6 +489,9 @@ public class GestionActivitesPartenaireController {
     }
 
     private void fillFields(Activite activite) {
+        // Sélectionner l'activité dans le tableau pour que enregistrerActivite() sache qu'on est en mode modification
+        activitesTable.getSelectionModel().select(activite);
+
         nomField.setText(activite.getNom());
 
         // Vérifier si le type existe dans la liste prédéfinie
@@ -482,7 +522,9 @@ public class GestionActivitesPartenaireController {
 
         // Afficher le formulaire en mode modification
         if (formulairePane != null && !formulairePane.isVisible()) {
-            toggleFormulaire();
+            formulairePane.setVisible(true);
+            formulairePane.setManaged(true);
+            toggleFormulaireBtn.setText("❌ Fermer");
         }
     }
 
@@ -666,9 +708,7 @@ public class GestionActivitesPartenaireController {
 
     @FXML
     private void actualiserActivites() {
-        if (searchField != null) {
-            searchField.clear();
-        }
+        searchField.clear();
         loadActivites();
         clearFields();
     }
@@ -796,12 +836,27 @@ public class GestionActivitesPartenaireController {
     private void enregistrerActivite() {
         Activite selected = activitesTable.getSelectionModel().getSelectedItem();
 
-        if (selected == null) {
-            // Mode ajout
-            ajouterActiviteAvecDescription();
-        } else {
+        // Vérifier si on est en mode modification en vérifiant si l'ID existe
+        boolean isModification = selected != null && selected.getId() > 0;
+
+        if (isModification) {
             // Mode modification
-            modifierActiviteAvecDescription();
+            System.out.println("🔄 Mode MODIFICATION - ID: " + selected.getId());
+
+            // Demander confirmation pour la modification
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+            confirm.setTitle("Confirmation");
+            confirm.setHeaderText("Modifier l'activité?");
+            confirm.setContentText("Voulez-vous vraiment modifier l'activité \"" + selected.getNom() + "\"?\n\n" +
+                    "Si vous voulez AJOUTER une nouvelle activité, cliquez sur 'Annuler' puis sur le bouton '➕ Ajouter'.");
+
+            if (confirm.showAndWait().get() == ButtonType.OK) {
+                modifierActiviteAvecDescription();
+            }
+        } else {
+            // Mode ajout
+            System.out.println("➕ Mode AJOUT - Nouvelle activité");
+            ajouterActiviteAvecDescription();
         }
     }
 
@@ -809,10 +864,12 @@ public class GestionActivitesPartenaireController {
      * Ajoute une activité avec description
      */
     private void ajouterActiviteAvecDescription() {
+        if (!validateFields()) return;
+
+        // Vérification de sécurité pour le partenaire
         if (partenaireId <= 0) {
-            showAlert(Alert.AlertType.ERROR,
-                    "Erreur",
-                    "Impossible de déterminer le partenaire connecté.");
+            showAlert(Alert.AlertType.ERROR, "Erreur", 
+                "Partenaire non défini. Veuillez vous reconnecter ou contacter l'administrateur.");
             return;
         }
 
@@ -823,6 +880,8 @@ public class GestionActivitesPartenaireController {
             } else {
                 typeAEnregistrer = typeCombo.getValue();
             }
+
+            System.out.println("🔍 DEBUG: Création activité avec partenaireId=" + partenaireId);
 
             Activite activite = new Activite(
                     nomField.getText(),
@@ -848,7 +907,17 @@ public class GestionActivitesPartenaireController {
             showAlert(Alert.AlertType.INFORMATION, "Succès", "Activité ajoutée avec succès!");
 
         } catch (SQLException e) {
-            showError(nomField, nomErrorLabel, "❌ Erreur lors de l'ajout: " + e.getMessage());
+            String errorMsg = e.getMessage();
+            if (errorMsg.contains("foreign key constraint fails") && errorMsg.contains("partenaire")) {
+                showAlert(Alert.AlertType.ERROR, "Erreur de Partenaire", 
+                    "Le partenaire associé n'existe pas dans la base de données.\n\n" +
+                    "Solutions :\n" +
+                    "1. Exécutez le script 'fix_partenaire_activite_constraint.sql'\n" +
+                    "2. Ou contactez l'administrateur pour créer votre profil partenaire\n\n" +
+                    "Erreur technique : " + errorMsg);
+            } else {
+                showError(nomField, nomErrorLabel, "❌ Erreur lors de l'ajout: " + errorMsg);
+            }
         }
     }
 

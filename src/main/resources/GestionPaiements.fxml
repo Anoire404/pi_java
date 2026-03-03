@@ -57,7 +57,7 @@
         <TableView fx:id="paiementsTable" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
-                <TableColumn fx:id="colCommandeId" text="Commande" prefWidth="100"/>
+                <TableColumn fx:id="colCommandeId" text="Demande" prefWidth="100"/>
                 <TableColumn fx:id="colMethode" text="Méthode" prefWidth="180"/>
                 <TableColumn fx:id="colMontant" text="Montant" prefWidth="120"/>
                 <TableColumn fx:id="colStatut" text="Statut" prefWidth="120"/>

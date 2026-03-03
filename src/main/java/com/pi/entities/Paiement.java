@@ -1,50 +1,113 @@
 package com.pi.entities;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 public class Paiement {
     private int id;
-    private int commandeId;
-    private String methodePaiement; // KONNECT, PAYPAL, CARTE_BANCAIRE, ESPECES
+    private int demandeId;
+    private int clientId;
+    private int activiteId;
     private double montant;
-    private String statut; // EN_ATTENTE, VALIDE, REFUSE, ANNULE
-    private String transactionId;
-    private String referenceExterne;
-    private Date datePaiement;
-    private String detailsJson; // Pour stocker les détails de la transaction
+    private String methodePaiement;
+    private String statut; // EN_COURS, COMPLETE, ECHOUE
+    private LocalDateTime datePaiement;
+    private String referenceTransaction;
 
-    public Paiement() {}
+    public Paiement() {
+        this.datePaiement = LocalDateTime.now();
+        this.statut = "EN_COURS";
+    }
+
+    public Paiement(int demandeId, int clientId, int activiteId, double montant, String methodePaiement) {
+        this.demandeId = demandeId;
+        this.clientId = clientId;
+        this.activiteId = activiteId;
+        this.montant = montant;
+        this.methodePaiement = methodePaiement;
+        this.datePaiement = LocalDateTime.now();
+        this.statut = "EN_COURS";
+    }
 
     // Getters et Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public int getCommandeId() { return commandeId; }
-    public void setCommandeId(int commandeId) { this.commandeId = commandeId; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getMethodePaiement() { return methodePaiement; }
-    public void setMethodePaiement(String methodePaiement) { this.methodePaiement = methodePaiement; }
+    public int getDemandeId() {
+        return demandeId;
+    }
 
-    public double getMontant() { return montant; }
-    public void setMontant(double montant) { this.montant = montant; }
+    public void setDemandeId(int demandeId) {
+        this.demandeId = demandeId;
+    }
 
-    public String getStatut() { return statut; }
-    public void setStatut(String statut) { this.statut = statut; }
+    public int getClientId() {
+        return clientId;
+    }
 
-    public String getTransactionId() { return transactionId; }
-    public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
+    public void setClientId(int clientId) {
+        this.clientId = clientId;
+    }
 
-    public String getReferenceExterne() { return referenceExterne; }
-    public void setReferenceExterne(String referenceExterne) { this.referenceExterne = referenceExterne; }
+    public int getActiviteId() {
+        return activiteId;
+    }
 
-    public Date getDatePaiement() { return datePaiement; }
-    public void setDatePaiement(Date datePaiement) { this.datePaiement = datePaiement; }
+    public void setActiviteId(int activiteId) {
+        this.activiteId = activiteId;
+    }
 
-    public String getDetailsJson() { return detailsJson; }
-    public void setDetailsJson(String detailsJson) { this.detailsJson = detailsJson; }
+    public double getMontant() {
+        return montant;
+    }
+
+    public void setMontant(double montant) {
+        this.montant = montant;
+    }
+
+    public String getMethodePaiement() {
+        return methodePaiement;
+    }
+
+    public void setMethodePaiement(String methodePaiement) {
+        this.methodePaiement = methodePaiement;
+    }
+
+    public String getStatut() {
+        return statut;
+    }
+
+    public void setStatut(String statut) {
+        this.statut = statut;
+    }
+
+    public LocalDateTime getDatePaiement() {
+        return datePaiement;
+    }
+
+    public void setDatePaiement(LocalDateTime datePaiement) {
+        this.datePaiement = datePaiement;
+    }
+
+    public String getReferenceTransaction() {
+        return referenceTransaction;
+    }
+
+    public void setReferenceTransaction(String referenceTransaction) {
+        this.referenceTransaction = referenceTransaction;
+    }
 
     @Override
     public String toString() {
-        return "Paiement #" + id + " - " + methodePaiement + " - " + montant + " TND - " + statut;
+        return "Paiement{" +
+                "id=" + id +
+                ", montant=" + montant +
+                ", statut='" + statut + '\'' +
+                ", datePaiement=" + datePaiement +
+                '}';
     }
 }

@@ -1,7 +1,9 @@
 package controller;
 import com.pi.entities.user;
-//import com.pi.entity.FingerprintService;
-import com.pi.entity.userservice;
+import com.fazecast.jSerialComm.SerialPort;
+import java.io.InputStream;
+import java.io.OutputStream;
+import com.pi.utils.RememberMeManager;
 import com.pi.utils.SessionManager;
 import com.pi.utils.mydatabase;
 import javafx.event.ActionEvent;
@@ -9,10 +11,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -36,6 +35,15 @@ public class Loginne {
     @FXML
     private Button showButton;
 
+    @FXML
+    private Label statusLabel;
+
+    @FXML
+    private CheckBox rememberMeCheckBox;
+
+    private SerialPort serialPort;
+    private Thread fingerprintThread;
+
     private final Connection con = mydatabase.getInstance().getConnection();
 
     @FXML
@@ -58,6 +66,145 @@ public class Loginne {
             e.printStackTrace();
         }
     }
+
+    //---------------loginemprunte ////////////////
+    @FXML
+    void loginEmpreinte(ActionEvent event) {
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setHeaderText(null);
+        alert.setContentText("👆 Placez votre doigt...");
+        alert.show();
+
+        new Thread(() -> {
+
+            SerialPort comPort = null;
+
+            try {
+
+                //////////////////////////////////////////////////////
+                // CONNEXION PORT
+                //////////////////////////////////////////////////////
+                comPort = SerialPort.getCommPort("COM3");
+                comPort.setBaudRate(9600);
+
+                if (!comPort.openPort())
+                    throw new Exception("Impossible d'ouvrir COM3");
+
+                Thread.sleep(2000);
+
+                //////////////////////////////////////////////////////
+                // ENVOYER "s" A ARDUINO
+                //////////////////////////////////////////////////////
+                OutputStream out = comPort.getOutputStream();
+                out.write("s\n".getBytes());
+                out.flush();
+
+                //////////////////////////////////////////////////////
+                // LECTURE REPONSE
+                //////////////////////////////////////////////////////
+                InputStream in = comPort.getInputStream();
+                StringBuilder buffer = new StringBuilder();
+
+                boolean granted = false;
+                boolean denied = false;
+
+                long start = System.currentTimeMillis();
+
+                while (System.currentTimeMillis() - start < 40000
+                        && !granted && !denied) {
+
+                    while (in.available() > 0) {
+
+                        char c = (char) in.read();
+                        buffer.append(c);
+                        String data = buffer.toString();
+
+                        System.out.print(c);
+
+                        //////////////////////////////////////////////////////
+                        // SI UTILISATEUR TROUVE
+                        //////////////////////////////////////////////////////
+                        if (data.contains("FINGER_ID:")) {
+
+                            int index = data.indexOf("FINGER_ID:") + 10;
+                            StringBuilder number = new StringBuilder();
+
+                            while (index < data.length()
+                                    && Character.isDigit(data.charAt(index))) {
+
+                                number.append(data.charAt(index));
+                                index++;
+                            }
+
+                            if (number.length() > 0) {
+
+                                int fingerId =
+                                        Integer.parseInt(number.toString());
+
+                                buffer.setLength(0);
+
+                                javafx.application.Platform.runLater(() -> {
+                                    alert.close();
+                                    connecterAvecEmpreinte(fingerId);
+                                });
+
+                                granted = true;
+                                break;
+                            }
+                        }
+
+                        //////////////////////////////////////////////////////
+                        // SI EMPREINTE N'EXISTE PAS
+                        //////////////////////////////////////////////////////
+                        if (data.contains("ACCESS_DENIED")) {
+
+                            buffer.setLength(0);
+
+                            javafx.application.Platform.runLater(() -> {
+                                alert.close();
+                                showError("⚠️ Cet utilisateur n'existe pas");
+                            });
+
+                            denied = true;
+                            break;
+                        }
+                    }
+
+                    Thread.sleep(50);
+                }
+
+                //////////////////////////////////////////////////////
+                // TIMEOUT
+                //////////////////////////////////////////////////////
+                if (!granted && !denied) {
+
+                    javafx.application.Platform.runLater(() -> {
+                        alert.close();
+                        showError("⏱️ Temps expiré - Empreinte non reconnue");
+                    });
+                }
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+
+                javafx.application.Platform.runLater(() -> {
+                    alert.close();
+                    showError(e.getMessage());
+                });
+
+            } finally {
+
+                if (comPort != null && comPort.isOpen())
+                    comPort.closePort();
+            }
+
+        }).start();
+    }
+
+
+
 
 
 
@@ -121,6 +268,9 @@ public class Loginne {
                     resetPs.setInt(1, userId);
                     resetPs.executeUpdate();
 
+                    // 💾 Sauvegarder les informations "Remember Me" (email + mot de passe)
+                    RememberMeManager.saveCredentials(email, mdp, rememberMeCheckBox.isSelected());
+
                     // 🔥 CREATION OBJET USER
                     user loggedUser = new user();
                     loggedUser.setId(userId);
@@ -140,9 +290,9 @@ public class Loginne {
                     if (role.equalsIgnoreCase("Admin")) {
                         pageToOpen = "/page.fxml";
                     } else if (role.equalsIgnoreCase("partenaire")) {
-                        pageToOpen = "/Homeemploye.fxml";
+                        pageToOpen = "/pagePartenaire.fxml";
                     } else if (role.equalsIgnoreCase("Client")) {
-                        pageToOpen = "/homeclient.fxml";
+                        pageToOpen = "/DashboardClient.fxml";
                     } else {
                         showError("Rôle inconnu");
                         return;
@@ -209,9 +359,27 @@ public class Loginne {
         }
     }
 
+
+
     // ==================== BUTTON SHOW PASSWORD ====================
     @FXML
     public void initialize() {
+
+        // Charger les informations sauvegardées si "Remember Me" était activé
+        if (RememberMeManager.isRememberMeEnabled()) {
+            String savedEmail = RememberMeManager.getSavedEmail();
+            String savedPassword = RememberMeManager.getSavedPassword();
+            
+            if (!savedEmail.isEmpty()) {
+                emailL.setText(savedEmail);
+                rememberMeCheckBox.setSelected(true);
+            }
+            
+            if (!savedPassword.isEmpty()) {
+                motpHidden.setText(savedPassword);
+                motpVisible.setText(savedPassword);
+            }
+        }
 
         // Affiche le mot de passe quand on appuie sur le bouton
         showButton.setOnMousePressed(event -> {
@@ -231,6 +399,8 @@ public class Loginne {
             motpVisible.setVisible(false);
             motpVisible.setManaged(false);
         });
+
+
     }
 
     // ==================== MESSAGE ERREUR ====================
@@ -241,62 +411,78 @@ public class Loginne {
         alert.setContentText(msg);
         alert.showAndWait();
     }
-
-    private void openByRole(String role){
+    private void connecterAvecEmpreinte(int fingerId) {
 
         try {
 
-            String pageToOpen;
+            String sql =
+                    "SELECT * FROM users WHERE finger_id=?";
 
-            if (role.equalsIgnoreCase("Admin")) {
-                pageToOpen = "/page.fxml";
-            } else if (role.equalsIgnoreCase("partenaire")) {
-                pageToOpen = "/Homeemploye.fxml";
-            } else if (role.equalsIgnoreCase("Client")) {
-                pageToOpen = "/homeclient.fxml";
-            } else {
-                showError("Rôle inconnu");
+            PreparedStatement ps =
+                    con.prepareStatement(sql);
+
+            ps.setInt(1, fingerId);
+
+            ResultSet rs =
+                    ps.executeQuery();
+
+            if (!rs.next()) {
+                showError("Utilisateur introuvable");
                 return;
             }
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/loading.fxml"));
-            Parent root = loader.load();
+            //////////////////////////////////////////////////////
+            // CREATION SESSION
+            //////////////////////////////////////////////////////
+            user loggedUser = new user();
 
-            Stage stage = (Stage) emailL.getScene().getWindow();
+            loggedUser.setId(rs.getInt("id"));
+            loggedUser.setEmail(rs.getString("email"));
+            loggedUser.setRole(rs.getString("role"));
+            loggedUser.setPrenom(rs.getString("prenom"));
+            loggedUser.setName(rs.getString("nom"));
+            loggedUser.setNum(rs.getInt("num"));
+
+            SessionManager.setCurrentUser(loggedUser);
+
+            //////////////////////////////////////////////////////
+            // REDIRECTION DASHBOARD
+            //////////////////////////////////////////////////////
+            String role = rs.getString("role");
+            String page;
+
+            if (role.equalsIgnoreCase("Admin"))
+                page = "/page.fxml";
+            else if (role.equalsIgnoreCase("partenaire"))
+                page = "/Homeemploye.fxml";
+            else
+                page = "/homeclient.fxml";
+
+            FXMLLoader loader =
+                    new FXMLLoader(getClass().getResource("/loading.fxml"));
+
+            Parent root =
+                    loader.load();
+
+            Stage stage =
+                    (Stage) emailL.getScene().getWindow();
+
             stage.setScene(new Scene(root));
-            stage.show();
 
-            LoadingController controller = loader.getController();
+            LoadingController controller =
+                    loader.getController();
+
             controller.setStage(stage);
-            controller.startLoading(pageToOpen);
+            controller.startLoading(page);
 
-        } catch (Exception e){
+        }
+        catch (Exception e) {
             e.printStackTrace();
+            showError("Erreur connexion empreinte");
         }
     }
 
-    public void loginWithFingerprint(int fingerId) {
 
-        try {
-            userservice service = new userservice(); // créer une instance
-            user u = service.findByFingerId(fingerId);
 
-            if (u != null) {
-                showInfo("Bienvenue " + u.getName());
-                // ouvrir dashboard ici
-            } else {
-                showError("Aucun utilisateur avec cette empreinte");
-            }
 
-        } catch (SQLException e) {
-            showError(e.getMessage());
-        }
-    }
-    private void showInfo(String msg) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Info");
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.showAndWait();
-    }
 }

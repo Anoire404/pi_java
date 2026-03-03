@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Text?>
 
-<BorderPane prefHeight="700.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.pageController">
+<BorderPane prefHeight="700.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.homeemp">
 
     <!-- TOP BAR -->
     <top>
@@ -32,7 +32,7 @@
             <Button mnemonicParsing="false" onAction="#showeactivite" styleClass="menu-btn-white" text="📅 Gestion Activités" prefWidth="Infinity" />
             <Button mnemonicParsing="false" onAction="#showecomerce" styleClass="menu-btn-white" text="🛒 Gestion E-commerce" prefWidth="Infinity" />
             <Button mnemonicParsing="false" onAction="#showedestination" styleClass="menu-btn-white" text="🌍 Gestion Destinations" prefWidth="Infinity" />
-            <Button mnemonicParsing="false" onAction="#showeavis" styleClass="menu-btn-white" text="⭐ Gestion Avis" prefWidth="Infinity" />
+            <Button mnemonicParsing="false"  styleClass="menu-btn-white" text="⭐ Gestion Avis" prefWidth="Infinity" />
 
             <Region VBox.vgrow="ALWAYS" />
 

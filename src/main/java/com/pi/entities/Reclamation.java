@@ -37,4 +37,10 @@ public class Reclamation {
 
     public Timestamp getDateCreation(){return dateCreation;}
     public void setDateCreation(Timestamp dateCreation){this.dateCreation=dateCreation;}
+
+    // Propriété calculée pour l'affichage dans les tables
+    private String activiteNom;
+
+    public String getActiviteNom() { return activiteNom; }
+    public void setActiviteNom(String activiteNom) { this.activiteNom = activiteNom; }
 }

@@ -41,7 +41,7 @@
             <Button onAction="#showActivites" styleClass="menu-btn-white" text="🎯 Activités" prefWidth="Infinity" />
             <Button onAction="#showDestinations" styleClass="menu-btn-white" text="🌍 Destinations" prefWidth="Infinity" />
             <Button onAction="#showAvis" styleClass="menu-btn-white" text="⭐ Avis" prefWidth="Infinity" />
-            
+            <Button onAction="#showAvis" styleClass="menu-btn-white" text="⭐ reclamationne" prefWidth="Infinity" />
             <Region VBox.vgrow="ALWAYS" />
             
             <VBox styleClass="info-white" spacing="8">

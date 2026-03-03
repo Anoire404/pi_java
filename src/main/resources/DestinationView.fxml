@@ -1,84 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.geometry.*?>
 
-<BorderPane prefHeight="600.0" prefWidth="1000.0" stylesheets="@style.css" xmlns:fx="http://javafx.com/fxml" fx:controller="controller.DestinationController">
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.DestinationController">
 
-    <!-- TOP BAR -->
+    <!-- TOP -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="top-bar-white">
-            <padding><Insets top="12" right="24" bottom="12" left="24"/></padding>
-            <Button styleClass="btn-back" text="← Retour" />
-            <Text styleClass="logo-top-white" text="NEXORA" />
-            <Text styleClass="version-top-white" text="• Destinations" />
-            <Region HBox.hgrow="ALWAYS" />
-        </HBox>
+        <Label text="Travel Management System"
+               styleClass="title"
+               BorderPane.alignment="CENTER"/>
     </top>
 
-    <!-- LEFT FORM -->
-    <left>
-        <ScrollPane fitToHeight="true" style="-fx-background-color: #F8FAFC;">
-            <VBox spacing="16" styleClass="panel-white" prefWidth="300">
-                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
-                
-                <Text text="DESTINATION" styleClass="subsection-title" />
-                
-                <VBox spacing="8">
-                    <Label text="Nom" styleClass="field-label-white" />
-                    <TextField fx:id="nomField" styleClass="field-white-simple" promptText="Nom" />
-                </VBox>
-                
-                <VBox spacing="8">
-                    <Label text="Description" styleClass="field-label-white" />
-                    <TextField fx:id="descriptionField" styleClass="field-white-simple" promptText="Description" />
-                </VBox>
-                
-                <VBox spacing="8">
-                    <Label text="Localisation" styleClass="field-label-white" />
-                    <TextField fx:id="localisationField" styleClass="field-white-simple" promptText="Localisation" />
-                </VBox>
-                
-                <VBox spacing="8">
-                    <Label text="Statut" styleClass="field-label-white" />
-                    <TextField fx:id="statutField" styleClass="field-white-simple" promptText="Disponible / Complet" />
-                </VBox>
-                
-                <VBox spacing="8">
-                    <Label text="Image" styleClass="field-label-white" />
-                    <HBox spacing="6">
-                        <TextField fx:id="imagesField" styleClass="field-white-simple" promptText="Image" editable="false" HBox.hgrow="ALWAYS" />
-                        <Button text="📁" onAction="#choisirImage" styleClass="btn-outline" />
-                    </HBox>
-                </VBox>
-                
-                <VBox spacing="8">
-                    <padding><Insets top="8"/></padding>
-                    <Button fx:id="btnAjouter" text="Ajouter" onAction="#ajouterDestination" styleClass="btn-violet" prefWidth="Infinity" />
-                    <Button fx:id="btnModifierDest" text="Modifier" onAction="#modifierDestination" visible="false" styleClass="btn-warning" prefWidth="Infinity" />
-                </VBox>
-            </VBox>
-        </ScrollPane>
-    </left>
-
-    <!-- CENTER TABLE -->
+    <!-- CENTER -->
     <center>
-        <VBox spacing="12" style="-fx-background-color: #F8FAFC; -fx-padding: 16;">
-            <Label text="Liste des Destinations" styleClass="table-label-white" />
-            
-            <TableView fx:id="tableView" styleClass="table-white-simple" VBox.vgrow="ALWAYS">
+        <VBox spacing="10">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <!-- SEARCH + ADD BUTTON -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Recherche par localisation:"/>
+                <TextField fx:id="searchField" promptText="Tapez la localisation..."/>
+
+                <Button text="Ajouter"
+                        fx:id="btnGoToAdd"
+                        onAction="#goToAddPage"
+                        style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
+                <Button text="🔄 Reload" onAction="#reloadTable"/>
+            </HBox>
+
+            <!-- TABLE -->
+            <TableView fx:id="tableView">
                 <columns>
-                    <TableColumn fx:id="colId" prefWidth="50" text="ID" />
-                    <TableColumn fx:id="colNom" prefWidth="130" text="Nom" />
-                    <TableColumn fx:id="colDescription" prefWidth="170" text="Description" />
-                    <TableColumn fx:id="colLocalisation" prefWidth="130" text="Localisation" />
-                    <TableColumn fx:id="colStatut" prefWidth="90" text="Statut" />
-                    <TableColumn fx:id="colImages" prefWidth="100" text="Images" />
-                    <TableColumn fx:id="colActions" prefWidth="130" text="Actions" />
+                    <TableColumn fx:id="colId" text="ID"/>
+                    <TableColumn fx:id="colNom" text="Nom"/>
+                    <TableColumn fx:id="colDescription" text="Description"/>
+                    <TableColumn fx:id="colLocalisation" text="Localisation"/>
+                    <TableColumn fx:id="colStatut" text="Statut"/>
+                    <TableColumn fx:id="colImages" text="Images"/>
+                    <TableColumn fx:id="colActions" text="Actions"/>
                 </columns>
             </TableView>
+
+            <Pagination fx:id="pagination" pageCount="1"/>
         </VBox>
     </center>
 

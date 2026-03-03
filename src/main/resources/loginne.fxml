@@ -1,68 +1,138 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane prefHeight="600.0" prefWidth="900.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.Loginne">
+<BorderPane prefHeight="600.0" prefWidth="900.0"
+            xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.Loginne"
+            style="-fx-background-color: linear-gradient(to bottom right, #6D28D9, #8B5CF6);">
 
     <!-- TOP BAR -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="top-bar-white">
+        <HBox alignment="CENTER_LEFT" spacing="20"
+              style="-fx-background-color: white; -fx-background-radius: 0 0 20 20;">
             <padding><Insets top="16" right="32" bottom="16" left="32"/></padding>
-            <Text styleClass="logo-top-white" text="NEXORA" />
+
+            <Text text="NEXORA"
+                  style="-fx-fill: #6D28D9; -fx-font-size: 22px; -fx-font-weight: bold;" />
+
             <Region HBox.hgrow="ALWAYS" />
-            <Button styleClass="btn-back" text="← Retour" />
+
+            <Button text="← Retour"
+                    style="-fx-background-color: #6D28D9; -fx-text-fill: white;
+                           -fx-background-radius: 20; -fx-cursor: hand;" />
         </HBox>
     </top>
 
     <!-- MAIN CONTENT -->
     <center>
-        <HBox alignment="CENTER" style="-fx-background-color: #F8FAFC;">
-            <VBox spacing="24" styleClass="panel-white" prefWidth="450" alignment="CENTER">
-                <padding><Insets top="48" right="48" bottom="48" left="48"/></padding>
+        <HBox alignment="CENTER">
+            <VBox spacing="25"
+                  alignment="CENTER"
+                  prefWidth="420"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 20;
+                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 15,0,0,5);">
 
+                <padding><Insets top="45" right="40" bottom="45" left="40"/></padding>
+
+                <!-- TITLE -->
                 <VBox alignment="CENTER" spacing="8">
-                    <Text text="CONNEXION" styleClass="page-title" />
-                    <Label text="Connectez-vous à votre compte" style="-fx-text-fill: #6B7280; -fx-font-size: 14px;" />
+                    <Text text="CONNEXION"
+                          style="-fx-fill: #6D28D9; -fx-font-size: 24px; -fx-font-weight: bold;" />
+                    <Label text="Connectez-vous à votre compte"
+                           style="-fx-text-fill: #6B7280; -fx-font-size: 14px;" />
                 </VBox>
 
-                <VBox spacing="20" prefWidth="350">
-                    <padding><Insets top="24"/></padding>
+                <!-- FORM -->
+                <VBox spacing="18" prefWidth="320">
 
-                    <VBox spacing="12">
-                        <Label text="Email" styleClass="field-label-white" />
-                        <TextField fx:id="emailL" styleClass="field-white-simple" promptText="votre@email.com" />
+                    <!-- EMAIL -->
+                    <VBox spacing="6">
+                        <Label text="Email"
+                               style="-fx-text-fill: #6D28D9; -fx-font-weight: bold;" />
+                        <TextField fx:id="emailL"
+                                   promptText="votre@email.com"
+                                   style="-fx-background-radius: 10;
+                                          -fx-border-radius: 10;
+                                          -fx-border-color: #DDD6FE;" />
                     </VBox>
 
-                    <VBox spacing="12">
-                        <Label text="Mot de passe" styleClass="field-label-white" />
+                    <!-- PASSWORD -->
+                    <VBox spacing="6">
+                        <Label text="Mot de passe"
+                               style="-fx-text-fill: #6D28D9; -fx-font-weight: bold;" />
 
-                        <!-- HBox pour mettre le champ et le bouton dans la même ligne -->
-                        <HBox alignment="CENTER_LEFT">
-                            <!-- PasswordField caché -->
-                            <PasswordField fx:id="motpHidden" styleClass="field-white-simple" promptText="••••••••" HBox.hgrow="ALWAYS"/>
+                        <HBox alignment="CENTER_LEFT" spacing="5">
 
-                            <!-- TextField pour afficher le mot de passe -->
-                            <TextField fx:id="motpVisible" styleClass="field-white-simple" promptText="••••••••" visible="false" managed="false" HBox.hgrow="ALWAYS"/>
+                            <PasswordField fx:id="motpHidden"
+                                           promptText="••••••••"
+                                           HBox.hgrow="ALWAYS"
+                                           style="-fx-background-radius: 10;
+                                                  -fx-border-radius: 10;
+                                                  -fx-border-color: #DDD6FE;" />
 
-                            <!-- Bouton œil à l'intérieur du HBox -->
-                            <Button fx:id="showButton" text="👁" style="-fx-background-color: transparent; -fx-font-size: 16px;" />
+                            <TextField fx:id="motpVisible"
+                                       visible="false"
+                                       managed="false"
+                                       promptText="••••••••"
+                                       HBox.hgrow="ALWAYS"
+                                       style="-fx-background-radius: 10;
+                                              -fx-border-radius: 10;
+                                              -fx-border-color: #DDD6FE;" />
+
+                            <Button fx:id="showButton"
+                                    text="👁"
+                                    style="-fx-background-color: transparent;
+                                           -fx-font-size: 16px;
+                                           -fx-cursor: hand;" />
                         </HBox>
                     </VBox>
 
-                    <Button onAction="#login" styleClass="btn-violet" text="Se connecter" prefWidth="Infinity">
-                        <padding><Insets top="14" right="24" bottom="14" left="24"/></padding>
-                    </Button>
-                    <Button text="Créer un compte" onAction="#goToInscription"/>
-                    <Button text="Mot de passe oublié ?"   onAction="#openForgotPassword"/>
-                    <Button text="Login Fingerprint" />
-                </VBox>
+                    <!-- REMEMBER -->
+                    <CheckBox fx:id="rememberMeCheckBox"
+                              text="Se souvenir de moi"
+                              style="-fx-text-fill: #6B7280;" />
 
+                    <!-- LOGIN BUTTON -->
+                    <Button text="Se connecter"
+                            onAction="#login"
+                            prefWidth="Infinity"
+                            style="-fx-background-color: #6D28D9;
+                                   -fx-text-fill: white;
+                                   -fx-font-size: 14px;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 25;
+                                   -fx-cursor: hand;" >
+                        <padding><Insets top="12" bottom="12"/></padding>
+                    </Button>
+
+                    <!-- OTHER BUTTONS -->
+                    <Button text="Créer un compte"
+                            onAction="#goToInscription"
+                            style="-fx-background-color: transparent;
+                                   -fx-text-fill: #6D28D9;
+                                   -fx-font-weight: bold;
+                                   -fx-cursor: hand;" />
+
+                    <Button text="Mot de passe oublié ?"
+                            onAction="#openForgotPassword"
+                            style="-fx-background-color: transparent;
+                                   -fx-text-fill: #8B5CF6;
+                                   -fx-cursor: hand;" />
+
+                    <Button text="Login Fingerprint"
+                            onAction="#loginEmpreinte"
+                            style="-fx-background-color: #8B5CF6;
+                                   -fx-text-fill: white;
+                                   -fx-background-radius: 20;
+                                   -fx-cursor: hand;" />
+
+                </VBox>
             </VBox>
         </HBox>
     </center>

@@ -2,7 +2,6 @@ package controller;
 
 import com.pi.entities.Activite;
 import com.pi.entities.Reclamation;
-import com.pi.entity.ReclamationService;
 import com.pi.utils.SessionManager;
 import com.pi.utils.mydatabase;
 import javafx.collections.FXCollections;
@@ -10,6 +9,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.sql.Connection;
@@ -36,10 +36,8 @@ public class reclamationController {
     @FXML private TableColumn<Reclamation,Void> colActionRec;
 
     private int activiteSelectionnee = 0;
+    private int reclamationEnModification = 0;
 
-    private ReclamationService rs = new ReclamationService();
-
-    // ================= INITIALIZE =================
     @FXML
     public void initialize(){
 
@@ -51,8 +49,9 @@ public class reclamationController {
         colStatutRec.setCellValueFactory(new PropertyValueFactory<>("statut"));
 
         afficherActivitesClient();
+        afficherMesReclamations();
         ajouterBoutonReclamer();
-        ajouterBoutonModifier();
+        ajouterBoutonsActions();
     }
 
     // ================= AFFICHER ACTIVITES =================
@@ -99,6 +98,8 @@ public class reclamationController {
                     Activite act=getTableView().getItems().get(getIndex());
                     activiteSelectionnee=act.getId();
 
+                    reclamationEnModification = 0;
+                    txtDescription.clear();
                     zoneAjout.setVisible(true);
                 });
             }
@@ -111,59 +112,139 @@ public class reclamationController {
         });
     }
 
-    // ================= AJOUTER =================
+    // ================= AJOUT / MODIFIER =================
     @FXML
     private void ajouterReclamation(){
 
-        int clientId=SessionManager.getCurrentUser().getId();
+        int clientId = SessionManager.getCurrentUser().getId();
+        String description = txtDescription.getText();
 
-        Reclamation r=new Reclamation(
-                clientId,
-                activiteSelectionnee,
-                txtDescription.getText(),
-                "EN_ATTENTE"
-        );
+        if(description.isEmpty()){
+            showAlert("Veuillez écrire une description !");
+            return;
+        }
 
-        rs.ajouter(r);
+        try{
+            Connection con = mydatabase.getInstance().getConnection();
+
+            if(reclamationEnModification == 0){
+
+                String sql = "INSERT INTO reclamation (client_id, activite_id, description, statut) VALUES (?,?,?,?)";
+                PreparedStatement ps = con.prepareStatement(sql);
+                ps.setInt(1,clientId);
+                ps.setInt(2,activiteSelectionnee);
+                ps.setString(3,description);
+                ps.setString(4,"EN_ATTENTE");
+                ps.executeUpdate();
+
+            }else{
+
+                String sql = "UPDATE reclamation SET description=? WHERE id=?";
+                PreparedStatement ps = con.prepareStatement(sql);
+                ps.setString(1,description);
+                ps.setInt(2,reclamationEnModification);
+                ps.executeUpdate();
+
+                reclamationEnModification = 0;
+            }
+
+        }catch(Exception e){e.printStackTrace();}
 
         txtDescription.clear();
         zoneAjout.setVisible(false);
+        afficherMesReclamations();
     }
 
     // ================= AFFICHER RECLAMATIONS =================
     @FXML
     private void afficherMesReclamations(){
 
-        ObservableList<Reclamation> list =
-                FXCollections.observableArrayList(
-                        rs.afficher(SessionManager.getCurrentUser().getId())
-                );
+        ObservableList<Reclamation> list = FXCollections.observableArrayList();
+
+        try{
+            Connection con = mydatabase.getInstance().getConnection();
+
+            String sql =
+                    "SELECT r.id, r.description, r.statut, r.activite_id, a.nom " +
+                            "FROM reclamation r " +
+                            "JOIN activite a ON r.activite_id = a.id " +
+                            "WHERE r.client_id=?";
+
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, SessionManager.getCurrentUser().getId());
+
+            ResultSet rs = ps.executeQuery();
+
+            while(rs.next()){
+                Reclamation r = new Reclamation();
+                r.setId(rs.getInt("id"));
+                r.setDescription(rs.getString("description"));
+                r.setStatut(rs.getString("statut"));
+                r.setActiviteId(rs.getInt("activite_id"));
+                r.setActiviteNom(rs.getString("nom"));
+                list.add(r);
+            }
+
+        }catch(Exception e){e.printStackTrace();}
 
         tableReclamations.setItems(list);
     }
 
-    // ================= BOUTON MODIFIER =================
-    private void ajouterBoutonModifier(){
+    // ================= MODIFIER + SUPPRIMER =================
+    private void ajouterBoutonsActions(){
 
         colActionRec.setCellFactory(param -> new TableCell<>(){
 
-            private final Button btn=new Button("Modifier");
+            private final Button btnMod = new Button("Modifier");
+            private final Button btnSup = new Button("Supprimer");
+            private final HBox box = new HBox(5, btnMod, btnSup);
 
             {
-                btn.setOnAction(event -> {
+                btnMod.setOnAction(event -> {
 
-                    Reclamation r=getTableView().getItems().get(getIndex());
+                    Reclamation r = getTableView().getItems().get(getIndex());
+
+                    reclamationEnModification = r.getId();
+                    activiteSelectionnee = r.getActiviteId();
+
                     txtDescription.setText(r.getDescription());
-                    activiteSelectionnee=r.getActiviteId();
                     zoneAjout.setVisible(true);
+                });
+
+                btnSup.setOnAction(event -> {
+
+                    Reclamation r = getTableView().getItems().get(getIndex());
+
+                    try{
+                        Connection con = mydatabase.getInstance().getConnection();
+                        String sql = "DELETE FROM reclamation WHERE id=?";
+                        PreparedStatement ps = con.prepareStatement(sql);
+                        ps.setInt(1,r.getId());
+                        ps.executeUpdate();
+                    }catch(Exception e){e.printStackTrace();}
+
+                    afficherMesReclamations();
                 });
             }
 
             @Override
             protected void updateItem(Void item, boolean empty){
                 super.updateItem(item,empty);
-                setGraphic(empty?null:btn);
+                setGraphic(empty?null:box);
             }
         });
+    }
+
+    @FXML
+    private void annulerReclamation() {
+        txtDescription.clear();
+        zoneAjout.setVisible(false);
+        reclamationEnModification = 0;
+    }
+
+    private void showAlert(String message){
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

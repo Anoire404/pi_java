@@ -69,32 +69,32 @@
 
                     <VBox spacing="5">
                         <Label text="Description courte" style="-fx-font-weight: bold;"/>
-                        <TextField fx:id="descriptionCourteField" promptText="Résumé en une ligne"/>
+                        <TextField fx:id="descriptionCourteField" promptText="Ex: Tente 2 places imperméable"/>
                     </VBox>
 
                     <VBox spacing="5">
                         <Label text="Description complète" style="-fx-font-weight: bold;"/>
-                        <TextArea fx:id="descriptionField" promptText="Description détaillée du produit" prefRowCount="4"/>
+                        <TextArea fx:id="descriptionField" promptText="Ex: Tente de camping 2 places, imperméable, facile à monter. Idéale pour les randonnées." prefRowCount="4"/>
                     </VBox>
 
                     <HBox spacing="10">
                         <VBox spacing="5" HBox.hgrow="ALWAYS">
                             <Label text="Marque" style="-fx-font-weight: bold;"/>
-                            <TextField fx:id="marqueField" promptText="Ex: Quechua"/>
+                            <TextField fx:id="marqueField" promptText="Ex: OutdoorPro"/>
                         </VBox>
                         <VBox spacing="5" HBox.hgrow="ALWAYS">
                             <Label text="Matériau" style="-fx-font-weight: bold;"/>
-                            <TextField fx:id="materiauField" promptText="Ex: Polyester"/>
+                            <TextField fx:id="materiauField" promptText="Ex: Polyester imperméable"/>
                         </VBox>
                     </HBox>
 
                     <HBox spacing="10">
                         <VBox spacing="5" HBox.hgrow="ALWAYS">
-                            <Label text="Poids (kg)" style="-fx-font-weight: bold;"/>
-                            <TextField fx:id="poidsField" promptText="Ex: 3.5"/>
+                            <Label text="Poids en kg (virgule ou point acceptés)" style="-fx-font-weight: bold;"/>
+                            <TextField fx:id="poidsField" promptText="Ex: 2,5 ou 2.5"/>
                         </VBox>
                         <VBox spacing="5" HBox.hgrow="ALWAYS">
-                            <Label text="Dimensions (cm)" style="-fx-font-weight: bold;"/>
+                            <Label text="Dimensions en cm" style="-fx-font-weight: bold;"/>
                             <TextField fx:id="dimensionsField" promptText="Ex: 200x150x120"/>
                         </VBox>
                     </HBox>

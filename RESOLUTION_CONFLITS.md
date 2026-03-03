@@ -188,3 +188,20 @@ git merge origin/user
 ---
 
 **Bonne résolution! 🎉**
+
+
+## MISE À JOUR - Corrections Supplémentaires
+
+### Problème Panier
+- Code vérifié, semble correct
+- À tester : cliquer sur "🛒 Mon Panier" et vérifier la console
+
+### Gestion Activités Client
+- ✅ Controller corrigé dans `homeactivite.fxml`
+- ✅ Changé de `HomeController` → `ActivitesClientController`
+- ✅ Accessible via bouton "🎯 Activités" dans le menu
+
+### Table Paiement Unifiée
+- ✅ Supporte e-commerce ET activités
+- ✅ Fichier SQL : `migration_table_paiement_unifiee.sql`
+- À exécuter dans phpMyAdmin avant de tester

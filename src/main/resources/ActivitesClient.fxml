@@ -216,6 +216,8 @@
                                 <Button fx:id="payerBtn" text="💳 Payer" onAction="#effectuerPaiement"
                                         style="-fx-background-color: #8B5CF6; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 15 30; -fx-font-size: 15px; -fx-cursor: hand;"
                                         disable="true"/>
+                                <Button text="📝 Soumettre Réclamation" onAction="#ouvrirReclamation"
+                                        style="-fx-background-color: #F59E0B; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 15 30; -fx-font-size: 15px; -fx-cursor: hand;"/>
                             </HBox>
                         </VBox>
 

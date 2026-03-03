@@ -205,4 +205,21 @@ public class CatalogueService {
 
         return produits;
     }
+
+    /**
+     * Récupérer TOUS les produits de TOUS les partenaires (mode admin)
+     */
+    public List<ProduitCompletDTO> getTousProduitsForAdmin() throws SQLException {
+        List<ProduitCompletDTO> produits = new ArrayList<>();
+        List<ProduitParent> parents = produitParentService.afficher();
+
+        for (ProduitParent parent : parents) {
+            ProduitCompletDTO dto = getProduitComplet(parent.getId());
+            if (dto != null) {
+                produits.add(dto);
+            }
+        }
+
+        return produits;
+    }
 }

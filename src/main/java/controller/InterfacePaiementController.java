@@ -40,17 +40,23 @@ public class InterfacePaiementController {
         activiteService = new ActiviteService();
 
         methodePaiementCombo.setItems(FXCollections.observableArrayList(
-                "Carte Bancaire", "Espèces", "Virement", "Mobile Payment"
+                "Konnect (Flouci)", "Carte Bancaire", "E-Dinar", "Wallet Mobile"
         ));
-        methodePaiementCombo.setValue("Carte Bancaire");
+        methodePaiementCombo.setValue("Konnect (Flouci)");
 
-        // Gérer l'affichage des champs selon la méthode
+        // Masquer les champs de carte bancaire par défaut (Konnect gère tout)
+        numeroCarteField.setVisible(false);
+        cvvField.setVisible(false);
+        dateExpirationField.setVisible(false);
+
+        // Afficher/masquer les champs selon la méthode sélectionnée
         methodePaiementCombo.setOnAction(e -> {
             String methode = methodePaiementCombo.getValue();
-            boolean isCarteBancaire = methode.equals("Carte Bancaire");
-            numeroCarteField.setVisible(isCarteBancaire);
-            cvvField.setVisible(isCarteBancaire);
-            dateExpirationField.setVisible(isCarteBancaire);
+            boolean afficherChamps = "Carte Bancaire".equals(methode);
+            
+            numeroCarteField.setVisible(afficherChamps);
+            cvvField.setVisible(afficherChamps);
+            dateExpirationField.setVisible(afficherChamps);
         });
     }
 
@@ -68,19 +74,77 @@ public class InterfacePaiementController {
         if (!validerPaiement()) return;
 
         try {
-            // Créer le paiement
-            Paiement paiement = new Paiement(
-                    demande.getId(),
-                    demande.getClientId(),
-                    activite.getId(),
-                    activite.getPrix(),
-                    methodePaiementCombo.getValue()
-            );
-            paiement.setStatut("COMPLETE");
-            String reference = "REF-" + UUID.randomUUID().toString().substring(0, 8);
-            paiement.setReferenceTransaction(reference);
+            String methode = methodePaiementCombo.getValue();
+            String reference = "ACT-" + UUID.randomUUID().toString().substring(0, 8);
+            
+            // Utiliser l'API Konnect pour les paiements électroniques
+            if ("Konnect (Flouci)".equals(methode) || "E-Dinar".equals(methode) || "Wallet Mobile".equals(methode)) {
+                // Initialiser le paiement avec Konnect
+                String paymentUrl = com.pi.utils.KonnectPaymentAPI.initierPaiement(
+                        activite.getPrix(),
+                        demande.getId(),
+                        demande.getClientNom()
+                );
+                
+                if (paymentUrl != null) {
+                    // Créer le paiement avec statut EN_ATTENTE
+                    Paiement paiement = new Paiement(
+                            demande.getId(),
+                            demande.getClientId(),
+                            activite.getId(),
+                            activite.getPrix(),
+                            methode
+                    );
+                    paiement.setStatut("EN_ATTENTE");
+                    paiement.setReferenceTransaction(reference);
+                    // Stocker l'URL/référence Konnect dans le champ référence transaction
 
-            paiementService.ajouter(paiement);
+                    paiementService.ajouter(paiement);
+                    
+                    // Ouvrir l'URL de paiement dans le navigateur
+                    if (paymentUrl.startsWith("SIMULATION_")) {
+                        // Mode simulation - traiter comme paiement réussi
+                        traiterPaiementReussi(paiement, reference);
+                    } else {
+                        // Mode production - ouvrir le navigateur
+                        java.awt.Desktop.getDesktop().browse(java.net.URI.create(paymentUrl));
+                        
+                        showAlert(Alert.AlertType.INFORMATION, "Paiement Konnect", 
+                                "Vous allez être redirigé vers la page de paiement Konnect.\n\n" +
+                                "Référence: " + reference + "\n\n" +
+                                "Une fois le paiement effectué, votre statut sera mis à jour automatiquement.");
+                    }
+                } else {
+                    showAlert(Alert.AlertType.ERROR, "Erreur", "Impossible d'initialiser le paiement Konnect");
+                    return;
+                }
+            } else {
+                // Paiement manuel (Carte Bancaire)
+                Paiement paiement = new Paiement(
+                        demande.getId(),
+                        demande.getClientId(),
+                        activite.getId(),
+                        activite.getPrix(),
+                        methode
+                );
+                paiement.setStatut("COMPLETE");
+                paiement.setReferenceTransaction(reference);
+
+                paiementService.ajouter(paiement);
+                traiterPaiementReussi(paiement, reference);
+            }
+
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du paiement: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Traiter un paiement réussi (commun à tous les types de paiement)
+     */
+    private void traiterPaiementReussi(Paiement paiement, String reference) {
+        try {
 
             // Mettre à jour la demande
             demande.setPaiementEffectue(true);
@@ -198,6 +262,14 @@ public class InterfacePaiementController {
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Attention");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+    
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();

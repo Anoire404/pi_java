@@ -113,38 +113,30 @@ public class userservice implements icrud<user> {
     /**
      * Recherche un utilisateur par son ID d'empreinte
      */
-    public user findByFingerId(int fingerId) throws SQLException {
-        String sql = "SELECT * FROM users WHERE finger_id = ?";
-        PreparedStatement ps = con.prepareStatement(sql);
-        ps.setInt(1, fingerId);
-        ResultSet rs = ps.executeQuery();
 
-        if (rs.next()) {
-            user u = new user();
-            u.setId(rs.getInt("id"));
-            u.setPrenom(rs.getString("prenom"));
-            u.setName(rs.getString("nom"));
-            u.setEmail(rs.getString("email"));
-            u.setNum(rs.getInt("num"));
-            u.setRole(rs.getString("role"));
-            u.setMdp(rs.getString("mdp"));
-            u.setFingerId(rs.getInt("finger_id"));
-
-            // Récupérer les champs de sécurité
-            u.setTentative(rs.getInt("tentative"));
-            u.setValidation(rs.getBoolean("validation"));
-            u.setBlockUntil(rs.getLong("block_until"));
-            u.setBlockLevel(rs.getInt("block_level"));
-
-            return u;
-        }
-        return null;
-    }
 
     /**
      * Vérifie si une empreinte est déjà utilisée
      */
+    public boolean fingerIdExiste(int fingerId) {
 
+        String sql = "SELECT COUNT(*) FROM users WHERE finger_id = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, fingerId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
 
     /**
      * Supprime l'empreinte d'un utilisateur
@@ -218,5 +210,35 @@ public class userservice implements icrud<user> {
         ps.setInt(5, user.getId());
 
         ps.executeUpdate();
+    }
+
+    public user getUserByFingerId(int fingerId) throws SQLException {
+
+        user u = null;
+
+        String req = "SELECT * FROM users WHERE finger_id = ?";
+
+        try {
+
+            PreparedStatement ps = con.prepareStatement(req);
+            ps.setInt(1, fingerId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()){
+
+                u = new user();
+                u.setId(rs.getInt("id"));
+                u.setName(rs.getString("nom"));
+                u.setEmail(rs.getString("email"));
+                u.setMdp(rs.getString("mdp"));
+                u.setFingerId(rs.getInt("finger_id"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return u;
     }
 }

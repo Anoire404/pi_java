@@ -131,18 +131,35 @@ public class DashboardClientController {
 
     @FXML
     public void showActivites() {
-        loadView("/homeactivite.fxml", "Activités");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ActivitesClient.fxml"));
+            Parent view = loader.load();
+
+            ActivitesClientController controller = loader.getController();
+            if (currentUser != null) {
+                controller.setClientId(currentUser.getId());
+            }
+
+            contentPane.getChildren().clear();
+            contentPane.getChildren().add(view);
+
+            System.out.println("✅ Vue Activités chargée avec clientId: " + (currentUser != null ? currentUser.getId() : "null"));
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger les activités: " + e.getMessage());
+        }
     }
 
     @FXML
     public void showDestinations() {
-        loadView("/DestinationView.fxml", "Destinations");
+        loadView("/DestinationsClient.fxml", "Destinations");
     }
 
     @FXML
     public void showAvis() {
-        loadView("/AvisCommentaire.fxml", "Avis et Commentaires");
+        loadView("/reclamatione.fxml", "Avis et Commentaires");
     }
+
 
     @FXML
     public void showPanier() {

@@ -1,8 +1,6 @@
 package controller;
 
 import com.pi.entities.Paiement;
-import com.pi.entities.commande;
-import com.pi.entity.CommandeService;
 import com.pi.entity.PaiementService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -12,7 +10,6 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.List;
 
 public class GestionPaiementsController {
@@ -32,7 +29,6 @@ public class GestionPaiementsController {
     @FXML private Label validesLabel;
 
     private PaiementService paiementService = new PaiementService();
-    private CommandeService commandeService = new CommandeService();
     private ObservableList<Paiement> paiementsList = FXCollections.observableArrayList();
 
     @FXML
@@ -45,7 +41,7 @@ public class GestionPaiementsController {
 
     private void setupTable() {
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colCommandeId.setCellValueFactory(new PropertyValueFactory<>("commandeId"));
+        colCommandeId.setCellValueFactory(new PropertyValueFactory<>("demandeId"));
         colMethode.setCellValueFactory(new PropertyValueFactory<>("methodePaiement"));
         colMontant.setCellValueFactory(new PropertyValueFactory<>("montant"));
         colStatut.setCellValueFactory(new PropertyValueFactory<>("statut"));
@@ -74,13 +70,13 @@ public class GestionPaiementsController {
                 } else {
                     setText(statut);
                     switch (statut) {
-                        case "VALIDE":
+                        case "COMPLETE":
                             setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
                             break;
-                        case "EN_ATTENTE":
+                        case "EN_COURS":
                             setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
                             break;
-                        case "REFUSE":
+                        case "ECHOUE":
                             setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
                             break;
                         default:
@@ -127,7 +123,7 @@ public class GestionPaiementsController {
                     setGraphic(null);
                 } else {
                     Paiement paiement = getTableView().getItems().get(getIndex());
-                    if ("EN_ATTENTE".equals(paiement.getStatut())) {
+                    if ("EN_COURS".equals(paiement.getStatut())) {
                         btnValider.setVisible(true);
                         btnRefuser.setVisible(true);
                     } else {
@@ -143,7 +139,7 @@ public class GestionPaiementsController {
     }
 
     private void setupFilters() {
-        filtreStatut.getItems().addAll("TOUS", "EN_ATTENTE", "VALIDE", "REFUSE");
+        filtreStatut.getItems().addAll("TOUS", "EN_COURS", "COMPLETE", "ECHOUE");
         filtreStatut.setValue("TOUS");
         
         filtreStatut.setOnAction(e -> loadPaiements());
@@ -153,8 +149,8 @@ public class GestionPaiementsController {
         try {
             paiementsList.clear();
             
-            // Récupérer tous les paiements
-            List<Paiement> allPaiements = getAllPaiements();
+            // Récupérer tous les paiements via le service
+            List<Paiement> allPaiements = paiementService.afficher();
             
             // Filtrer selon le statut sélectionné
             String filtre = filtreStatut.getValue();
@@ -176,51 +172,19 @@ public class GestionPaiementsController {
         }
     }
 
-    private List<Paiement> getAllPaiements() throws SQLException {
-        // Récupérer tous les paiements via une requête SQL directe
-        String sql = "SELECT * FROM paiement ORDER BY date_creation DESC";
-        java.sql.Connection con = com.pi.utils.mydatabase.getInstance().getConnection();
-        java.sql.Statement st = con.createStatement();
-        java.sql.ResultSet rs = st.executeQuery(sql);
-        
-        List<Paiement> paiements = new java.util.ArrayList<>();
-        while (rs.next()) {
-            Paiement p = new Paiement();
-            p.setId(rs.getInt("id"));
-            p.setCommandeId(rs.getInt("commande_id"));
-            p.setMethodePaiement(rs.getString("methode_paiement"));
-            p.setMontant(rs.getDouble("montant"));
-            p.setStatut(rs.getString("statut"));
-            p.setTransactionId(rs.getString("transaction_id"));
-            java.sql.Timestamp ts = rs.getTimestamp("date_paiement");
-            if (ts != null) {
-                p.setDatePaiement(new java.util.Date(ts.getTime()));
-            }
-            paiements.add(p);
-        }
-        
-        return paiements;
-    }
-
     private void validerPaiement(Paiement paiement) {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Confirmer le paiement");
         confirm.setHeaderText("Valider le paiement #" + paiement.getId());
         confirm.setContentText("Montant: " + String.format("%.3f TND", paiement.getMontant()) + 
-                              "\nCommande: #" + paiement.getCommandeId());
+                              "\nDemande: #" + paiement.getDemandeId());
         
         confirm.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
                 try {
                     // Mettre à jour le statut du paiement
-                    paiementService.updateStatut(paiement.getId(), "VALIDE", paiement.getTransactionId());
-                    
-                    // Mettre à jour le statut de la commande
-                    commande cmd = commandeService.getById(paiement.getCommandeId());
-                    if (cmd != null) {
-                        cmd.setStatut("PAYEE");
-                        commandeService.modifierCommande(cmd);
-                    }
+                    paiement.setStatut("COMPLETE");
+                    paiementService.modifier(paiement);
                     
                     showAlert("Succès", "Paiement validé avec succès!");
                     loadPaiements();
@@ -242,14 +206,8 @@ public class GestionPaiementsController {
             if (response == ButtonType.OK) {
                 try {
                     // Mettre à jour le statut du paiement
-                    paiementService.updateStatut(paiement.getId(), "REFUSE", paiement.getTransactionId());
-                    
-                    // Mettre à jour le statut de la commande
-                    commande cmd = commandeService.getById(paiement.getCommandeId());
-                    if (cmd != null) {
-                        cmd.setStatut("PAIEMENT_REFUSE");
-                        commandeService.modifierCommande(cmd);
-                    }
+                    paiement.setStatut("ECHOUE");
+                    paiementService.modifier(paiement);
                     
                     showAlert("Succès", "Paiement refusé");
                     loadPaiements();
@@ -262,54 +220,48 @@ public class GestionPaiementsController {
     }
 
     private void afficherDetails(Paiement paiement) {
-        try {
-            commande cmd = commandeService.getById(paiement.getCommandeId());
-            
-            Alert details = new Alert(Alert.AlertType.INFORMATION);
-            details.setTitle("Détails du Paiement");
-            details.setHeaderText("Paiement #" + paiement.getId());
-            
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-            String dateStr = paiement.getDatePaiement() != null ? 
-                sdf.format(paiement.getDatePaiement()) : "N/A";
-            
-            String content = "Commande: #" + paiement.getCommandeId() + "\n" +
-                           "Client: " + (cmd != null ? cmd.getClientNom() : "N/A") + "\n" +
-                           "Méthode: " + paiement.getMethodePaiement() + "\n" +
-                           "Montant: " + String.format("%.3f TND", paiement.getMontant()) + "\n" +
-                           "Statut: " + paiement.getStatut() + "\n" +
-                           "Transaction ID: " + paiement.getTransactionId() + "\n" +
-                           "Date: " + dateStr;
-            
-            details.setContentText(content);
-            details.show();
-            
-        } catch (SQLException e) {
-            showAlert("Erreur", "Impossible de charger les détails: " + e.getMessage());
-        }
+        Alert details = new Alert(Alert.AlertType.INFORMATION);
+        details.setTitle("Détails du Paiement");
+        details.setHeaderText("Paiement #" + paiement.getId());
+        
+        java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        String dateStr = paiement.getDatePaiement() != null ? 
+            paiement.getDatePaiement().format(formatter) : "N/A";
+        
+        String content = "Demande: #" + paiement.getDemandeId() + "\n" +
+                       "Client ID: " + paiement.getClientId() + "\n" +
+                       "Activité ID: " + paiement.getActiviteId() + "\n" +
+                       "Méthode: " + paiement.getMethodePaiement() + "\n" +
+                       "Montant: " + String.format("%.3f TND", paiement.getMontant()) + "\n" +
+                       "Statut: " + paiement.getStatut() + "\n" +
+                       "Transaction ID: " + paiement.getReferenceTransaction() + "\n" +
+                       "Date: " + dateStr;
+        
+        details.setContentText(content);
+        details.show();
     }
 
     private void updateStatistiques() {
         try {
-            List<Paiement> all = getAllPaiements();
+            List<Paiement> all = paiementService.afficher();
             
             int total = all.size();
-            int enAttente = 0;
-            int valides = 0;
+            int enCours = 0;
+            int completes = 0;
             double montantTotal = 0.0;
             
             for (Paiement p : all) {
-                if ("EN_ATTENTE".equals(p.getStatut())) {
-                    enAttente++;
-                } else if ("VALIDE".equals(p.getStatut())) {
-                    valides++;
+                if ("EN_COURS".equals(p.getStatut())) {
+                    enCours++;
+                } else if ("COMPLETE".equals(p.getStatut())) {
+                    completes++;
                     montantTotal += p.getMontant();
                 }
             }
             
             totalPaiementsLabel.setText(String.valueOf(total));
-            enAttenteLabel.setText(String.valueOf(enAttente));
-            validesLabel.setText(String.valueOf(valides));
+            enAttenteLabel.setText(String.valueOf(enCours));
+            validesLabel.setText(String.valueOf(completes));
             montantTotalLabel.setText(String.format("%.3f TND", montantTotal));
             
         } catch (SQLException e) {
