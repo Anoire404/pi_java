@@ -36,6 +36,49 @@ public class Avis {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    
+    // Méthode pour extraire le chemin de l'image du contenu
+    public String getImagePath() {
+        if (contenu != null && contenu.contains("[IMAGE:")) {
+            try {
+                int start = contenu.indexOf("[IMAGE:");
+                int end = contenu.indexOf("]", start);
+                if (start != -1 && end != -1) {
+                    String imageTag = contenu.substring(start + 7, end);
+                    String[] parts = imageTag.split(" - ");
+                    if (parts.length == 2) {
+                        return parts[1].trim();
+                    }
+                }
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return null;
+    }
+    
+    // Méthode pour extraire l'URL du GIF du contenu
+    public String getGifUrl() {
+        if (contenu != null && contenu.contains("[GIF:")) {
+            try {
+                int start = contenu.indexOf("[GIF:");
+                int end = contenu.indexOf("]", start);
+                if (start != -1 && end != -1) {
+                    return contenu.substring(start + 5, end).trim();
+                }
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return null;
+    }
+    
+    // Méthode pour savoir s'il y a une image ou un GIF
+    public String getMediaPath() {
+        String imagePath = getImagePath();
+        if (imagePath != null) return imagePath;
+        return getGifUrl();
+    }
 
     @Override
     public String toString() {

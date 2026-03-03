@@ -1,93 +1,102 @@
-package com.pi;
+/*package com.pi;
 
-import com.pi.entities.Avis;
-import com.pi.entities.CommandeItem;
-import com.pi.entities.Commentaire;
+import com.pi.entities.activite;
+import com.pi.entities.Candidatureactivite;
+
 import com.pi.entities.user;
-import com.pi.service.AvisService;
-import com.pi.service.CommandeItemService;
-import com.pi.service.CommentaireService;
-import com.pi.service.userservice;
-import com.pi.validation.ValidationException;
+//import com.pi.entity.ActiviteService;
+
+import com.pi.entity.CandidatureService;
+import com.pi.entity.ChatService;
+import com.pi.entity.userservice;
+import com.pi.utils.mydatabase;
 
 import java.sql.SQLException;
-import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
+import java.time.LocalDateTime;
 
 public class Main {
-    private static final Logger LOG = Logger.getLogger(Main.class.getName());
     public static void main(String[] args) {
-
-        // ============================================================
-        // TEST 1 : CRUD COMMANDE ITEM
-        // ============================================================
-        System.out.println("=== TEST CRUD COMPLET COMMANDE ITEM ===\n");
-
+        userservice user = new userservice();
+        int activiteIdToUpdate = 1;
+        //ActiviteService activiteService = new ActiviteService();
+        CandidatureService candidatureService = new CandidatureService();
+        ChatService chatService = new ChatService();
         try {
-            CommandeItemService service = new CommandeItemService();
-
-            // 1. AJOUTER
-            System.out.println("1) AJOUTER un item...");
-            CommandeItem item1 = new CommandeItem();
-            item1.setCommandeId(1);
-            item1.setProduitNom("iPhone 15");
-            item1.setQuantite(1);
-            item1.setPrixUnitaire(1299.99);
-            service.add(item1);
-            System.out.println("✅ Item ajouté: iPhone 15");
-
-            // 2. LIRE
-            System.out.println("\n2) LIRE les items de la commande #1...");
-            List<CommandeItem> items = service.getByCommandeId(1);
-            System.out.println("✅ " + items.size() + " item(s) trouvé(s)");
-
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE,"❌ ERREUR COMMANDE ITEM:", e);
+           // user.ajouter(new user("Douiri","anouerdouiri7050@gmail.com","Anouer"));
+           // user.supprimer(1);
+            System.out.println(user.afficher());
+        } catch (SQLException ex) {
+            System.out.println(ex.getMessage());
         }
 
-        // ============================================================
-        // TEST 2 : INTEGRATION USERS -> AVIS -> COMMENTAIRES
-        // ============================================================
-        System.out.println("\n=== TEST INTEGRATION: USERS -> AVIS -> COMMENTAIRES ===\n");
-
         try {
-            userservice userService = new userservice();
-            AvisService avisService = new AvisService();
-            CommentaireService commentaireService = new CommentaireService();
+            // 1) AJOUT ACTIVITE (Create)
+            // =========================
+            /*activite act = new activite();
+            act.setTitre("Camping Ain Draham");
+            act.setType("Camping");
+            act.setGenreCible("MIXTE"); // MASCULIN / FEMININ / MIXTE
+            act.setLieu("Ain Draham");
+            act.setDateActivite(LocalDateTime.of(2026, 2, 20, 8, 0));
+            act.setDescription("Weekend camping, apportez votre tente");
+            act.setCreateurId(1); // ⚠️ doit exister dans users
 
-            // 1) Assure au moins 1 user
-            List<user> users = userService.afficher();
-            if (users.isEmpty()) {
-                user newUser = new user("Ben Ali", "rayen@test.tn", "Rayen");
-                userService.ajouter(newUser);
-                users = userService.afficher();
-            }
+            activiteService.ajouter(act);
+            System.out.println("✅ Activité ajoutée !");*/
+            // =========================
+            // 2) AFFICHER ACTIVITES (Read)
+            // =========================
+            //System.out.println("\n=== 📌 Liste des activités ===");
+            /*for (activite a : activiteService.afficher()) {
+                System.out.println(a);
+            }*/
+            // =========================
+            // 3) MODIFIER ACTIVITE (Update)
+            // =========================
+            // ⚠️ ton icrud impose modifier(int id) => on utilise setToUpdate() avant
+            /*activite newValues = new activite();
+            newValues.setTitre("Camping Ain Draham - Updated");
+            newValues.setType("Camping");
+            newValues.setGenreCible("MIXTE");
+            newValues.setLieu("Ain Draham");
+            newValues.setDateActivite(LocalDateTime.of(2026, 2, 21, 9, 0));
+            newValues.setDescription("Mise à jour: départ 9h");
 
-            user u = users.get(0);
-            System.out.println("User utilisé: " + u);
+            int activiteIdToUpdate = 1; // 🔁 mets un id existant
+            activiteService.setToUpdate(newValues);
+            activiteService.modifier(activiteIdToUpdate);
+            System.out.println("\n✅ Activité modifiée !");*/
+            // =========================
+            // 4) POSTULER (Candidature)
+            // =========================
+            // user_id=2 doit exister
+            /*Candidatureactivite cand = new Candidatureactivite(activiteIdToUpdate, 2,
+                    "Je suis intéressé(e), je peux venir !");
+            candidatureService.ajouter(cand);
+            System.out.println("\n✅ Candidature envoyée !");
 
-            // 2) Ajouter un avis lié au user
-            Avis avis = new Avis(u.getId(), 5, "Super voyage", "Expérience top, je recommande !");
-            avisService.ajouter(avis);
-            System.out.println("✅ Avis ajouté: " + avis);
+            System.out.println("\n=== 📌 Liste des candidatures ===");
+            candidatureService.afficher().forEach(System.out::println);
+            // =========================
+            // 5) CHAT PRIVE (Conversation + Messages)
+            // =========================*/
+            /*int user1 = 1;
+            int user2 = 2;
 
-            // 3) Ajouter commentaire lié à avis + user
-            Commentaire com = new Commentaire(avis.getId(), u.getId(), "Merci pour le retour !");
-            commentaireService.ajouter(com);
-            System.out.println("✅ Commentaire ajouté: " + com);
+            int convId = chatService.getOrCreateConversation(user1, user2);
+            System.out.println("\n✅ Conversation ID = " + convId);
 
-            // 4) Lire commentaires de cet avis
-            List<Commentaire> commentaires = commentaireService.afficherParAvis(avis.getId());
-            System.out.println("✅ Commentaires pour avis #" + avis.getId() + ": " + commentaires.size());
+            chatService.envoyerMessage(convId, user1, "Salut, tu viens au camping ?");
+            chatService.envoyerMessage(convId, user2, "Oui, je confirme !");
 
-        } catch (ValidationException ve) {
-            System.err.println("❌ Validation: " + ve.getMessage());
-        } catch (SQLException e) {
-            LOG.log(Level.SEVERE, "❌ SQL Error", e);
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE, "❌ Erreur inattendue", e);
+            System.out.println("\n=== 💬 Messages de la conversation ===");
+            chatService.lireMessages(convId).forEach(System.out::println);
+            //6) SUPPRIMER (Delete) - option
+            // =========================
+             activiteService.supprimer(activiteIdToUpdate);
+
+        }catch (Exception e) {
+            System.out.println("❌ Erreur dans Main : " + e.getMessage());
+            e.printStackTrace();
         }
-    }
-}
+}}*/

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane prefHeight="700.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.DashboardClientController">
+
+    <!-- TOP BAR -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="top-bar-white">
+            <padding><Insets top="16" right="32" bottom="16" left="32"/></padding>
+            <Text styleClass="logo-top-white" text="NEXORA" />
+            <Text styleClass="version-top-white" text="• Espace Client" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="welcomeLabel" style="-fx-text-fill: #6B7280; -fx-font-size: 14px; -fx-font-weight: 600;" />
+            <Button onAction="#showPanier" styleClass="btn-secondary" text="🛒 Panier" />
+            <Button onAction="#handleLogout" styleClass="btn-danger" text="Déconnexion" />
+        </HBox>
+    </top>
+
+    <!-- LEFT SIDEBAR -->
+    <left>
+        <VBox spacing="8" styleClass="menu-white" prefWidth="220">
+            <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
+            
+            <Label text="NAVIGATION" styleClass="menu-header-white">
+                <padding><Insets bottom="8"/></padding>
+            </Label>
+            
+            <Button onAction="#showCatalogue" styleClass="menu-btn-white" text="🛍️ Catalogue" prefWidth="Infinity" />
+            <Button onAction="#showMesCommandes" styleClass="menu-btn-white" text="📋 Mes Commandes" prefWidth="Infinity" />
+            
+            <Region VBox.vgrow="ALWAYS" />
+            
+            <VBox styleClass="info-white" spacing="8">
+                <Label text="INFORMATIONS" styleClass="info-header-white" />
+                <Label text="Bienvenue dans votre espace client" styleClass="info-line-white" wrapText="true" />
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- CENTER CONTENT -->
+    <center>
+        <StackPane fx:id="contentPane" style="-fx-background-color: #F8FAFC;">
+            <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+        </StackPane>
+    </center>
+
+</BorderPane>

@@ -4,8 +4,8 @@ import java.util.Date;
 
 public class commande {
     private int id;
+    private int userId;
     private String clientNom;
-    private String clientEmail;
     private Date dateCommande;
     private double total;
     private String statut;
@@ -13,9 +13,9 @@ public class commande {
     // Constructeurs
     public commande() {}
 
-    public commande(String clientNom, String clientEmail, Date dateCommande, double total, String statut) {
+    public commande(int userId, String clientNom, Date dateCommande, double total, String statut) {
+        this.userId = userId;
         this.clientNom = clientNom;
-        this.clientEmail = clientEmail;
         this.dateCommande = dateCommande;
         this.total = total;
         this.statut = statut;
@@ -25,11 +25,11 @@ public class commande {
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
+
     public String getClientNom() { return clientNom; }
     public void setClientNom(String clientNom) { this.clientNom = clientNom; }
-
-    public String getClientEmail() { return clientEmail; }
-    public void setClientEmail(String clientEmail) { this.clientEmail = clientEmail; }
 
     public Date getDateCommande() { return dateCommande; }
     public void setDateCommande(Date dateCommande) { this.dateCommande = dateCommande; }
@@ -42,6 +42,6 @@ public class commande {
 
     @Override
     public String toString() {
-        return "Commande [id=" + id + ", client=" + clientNom + ", total=" + total + ", statut=" + statut + "]";
+        return "Commande #" + id + " - " + clientNom + " (" + total + " DH) - " + statut;
     }
 }

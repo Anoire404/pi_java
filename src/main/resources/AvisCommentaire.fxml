@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns="http://javafx.com/javafx/20" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.AvisController"
+            style="-fx-background-color: transparent;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 0 0 14 0;">
+            <TextField fx:id="searchField"
+                       promptText="Rechercher (user, titre, contenu, id...)"
+                       HBox.hgrow="ALWAYS"
+                       style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-radius: 999; -fx-background-radius: 999; -fx-padding: 10 14;"/>
+
+            <!-- tri -->
+            <Button fx:id="sortButton" text="⇅" onAction="#onSortMenu" styleClass="btn-icon"/>
+
+            <Button fx:id="refreshButton" text="Rafraîchir" onAction="#onRefresh" styleClass="btn-success"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="16">
+            <padding><Insets top="0" right="0" bottom="0" left="0"/></padding>
+
+            <!-- CENTER: Tables -->
+            <VBox spacing="10" styleClass="panel-white" HBox.hgrow="ALWAYS">
+                <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Text text="Avis / Commentaires" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="editButton" text="Modifier" onAction="#onEdit" styleClass="btn-warning"/>
+                    <Button fx:id="deleteButton" text="Supprimer" onAction="#onDelete" styleClass="btn-danger"/>
+                </HBox>
+
+                <TabPane fx:id="centerTabs" prefHeight="540" style="-fx-background-color: transparent;">
+                    <tabs>
+                        <Tab text="Avis" id="tabAvis" closable="false">
+                            <content>
+                                <VBox spacing="10">
+                                    <TableView fx:id="avisTable" styleClass="table-white-simple">
+                                        <columns>
+                                            <TableColumn fx:id="colAvisId" text="ID" prefWidth="70"/>
+                                            <TableColumn fx:id="colAvisUser" text="User" prefWidth="220"/>
+                                            <TableColumn fx:id="colAvisRating" text="★" prefWidth="70"/>
+                                            <TableColumn fx:id="colAvisTitre" text="Titre" prefWidth="260"/>
+                                            <TableColumn fx:id="colAvisCreated" text="Créé le" prefWidth="170"/>
+                                        </columns>
+                                    </TableView>
+                                    <Label fx:id="selectedAvisLabel" text="Aucun avis sélectionné." styleClass="body-text"/>
+                                </VBox>
+                            </content>
+                        </Tab>
+
+                        <Tab text="Commentaires" id="tabCommentaires" closable="false">
+                            <content>
+                                <TableView fx:id="comTable" styleClass="table-white-simple">
+                                    <columns>
+                                        <TableColumn fx:id="colComId" text="ID" prefWidth="70"/>
+                                        <TableColumn fx:id="colComAvis" text="Avis" prefWidth="70"/>
+                                        <TableColumn fx:id="colComUser" text="User" prefWidth="220"/>
+                                        <TableColumn fx:id="colComContenu" text="Contenu" prefWidth="420"/>
+                                        <TableColumn fx:id="colComCreated" text="Créé le" prefWidth="170"/>
+                                    </columns>
+                                </TableView>
+                            </content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
+            </VBox>
+
+            <!-- RIGHT: Nouvelle UI "Soumettre un avis" + Commentaire -->
+            <VBox spacing="12" styleClass="panel-white" prefWidth="380">
+                <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+                <TabPane fx:id="rightTabs" prefHeight="520">
+                    <tabs>
+
+                        <Tab text="Soumettre un avis" closable="false">
+                            <content>
+                                <ScrollPane fitToWidth="true" pannable="true"
+                                            hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                                            style="-fx-background-color: transparent;">
+                                    <content>
+                                        <VBox spacing="12" styleClass="feedback-form">
+                                            <VBox spacing="6" alignment="CENTER">
+                                                <Label text="Soumettre un avis" styleClass="section-title"/>
+                                                <Label text="Partagez votre expérience avec nous." styleClass="body-text"/>
+                                            </VBox>
+
+                                            <VBox spacing="6">
+                                                <TextField fx:id="fullNameField" promptText="Nom complet"/>
+                                                <Label fx:id="fullNameError" managed="false" visible="false" styleClass="error-text"/>
+                                            </VBox>
+
+                                            <VBox spacing="6">
+                                                <TextField fx:id="emailField" promptText="Adresse e-mail"/>
+                                                <Label fx:id="emailError" managed="false" visible="false" styleClass="error-text"/>
+                                            </VBox>
+
+                                            <VBox spacing="6">
+                                                <TextArea fx:id="messageArea" promptText="Votre message" prefRowCount="6" wrapText="true"/>
+                                                <Label fx:id="messageError" managed="false" visible="false" styleClass="error-text"/>
+                                            </VBox>
+
+                                            <HBox spacing="10" alignment="CENTER" styleClass="stars-row">
+                                                <Button fx:id="star1" text="★" onAction="#onStar" styleClass="star-btn"/>
+                                                <Button fx:id="star2" text="★" onAction="#onStar" styleClass="star-btn"/>
+                                                <Button fx:id="star3" text="★" onAction="#onStar" styleClass="star-btn"/>
+                                                <Button fx:id="star4" text="★" onAction="#onStar" styleClass="star-btn"/>
+                                                <Button fx:id="star5" text="★" onAction="#onStar" styleClass="star-btn"/>
+                                            </HBox>
+
+                                            <Label fx:id="ratingError" managed="false" visible="false" styleClass="error-text"/>
+
+                                            <Button text="Envoyer" onAction="#onSubmitFeedback" styleClass="btn-violet"/>
+                                        </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
+
+                        <!-- Commentaire (ancien, garde la relation avis_id) -->
+                        <Tab text="Commentaire" closable="false">
+                            <content>
+                                <VBox spacing="10">
+                                    <Label text="User" styleClass="field-label-white"/>
+                                    <ComboBox fx:id="comUserCombo" promptText="Sélectionner un user..." styleClass="combo-white-simple"/>
+                                    <Label fx:id="comUserError" managed="false" visible="false" styleClass="error-text"/>
+
+                                    <Label text="Contenu" styleClass="field-label-white"/>
+                                    <TextArea fx:id="comContenuArea" promptText="Contenu (3..2000)" prefRowCount="10" styleClass="field-white-simple"/>
+                                    <Label fx:id="comContenuError" managed="false" visible="false" styleClass="error-text"/>
+
+                                    <Button fx:id="addComButton" text="Ajouter Commentaire" onAction="#onAddCommentaire" styleClass="btn-violet"/>
+                                </VBox>
+                            </content>
+                        </Tab>
+
+                    </tabs>
+                </TabPane>
+            </VBox>
+
+        </HBox>
+    </center>
+</BorderPane>

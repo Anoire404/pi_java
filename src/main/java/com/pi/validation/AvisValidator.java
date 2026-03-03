@@ -2,6 +2,7 @@ package com.pi.validation;
 
 import com.pi.entities.Avis;
 
+
 public final class AvisValidator {
     public void validate(Avis a) {
         if (a == null) throw new ValidationException("Avis null.");
